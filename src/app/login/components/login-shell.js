@@ -279,10 +279,22 @@ export function LoginFormFields({
         label="Email Address"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="you@example.com"
+        placeholder="admin@h2owater.com"
         autoComplete="email"
         autoFocus={!showBranchCode}
         size="medium"
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            borderRadius: '10px',
+            bgcolor: '#F8FAFC',
+            transition: 'all 0.2s ease',
+            '&:hover': { bgcolor: '#FFFFFF' },
+            '&.Mui-focused': {
+              bgcolor: '#FFFFFF',
+              boxShadow: '0 0 0 3px rgba(2, 132, 199, 0.14)',
+            },
+          },
+        }}
       />
 
       <TextField
@@ -294,6 +306,18 @@ export function LoginFormFields({
         placeholder="Enter your password"
         autoComplete="current-password"
         size="medium"
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            borderRadius: '10px',
+            bgcolor: '#F8FAFC',
+            transition: 'all 0.2s ease',
+            '&:hover': { bgcolor: '#FFFFFF' },
+            '&.Mui-focused': {
+              bgcolor: '#FFFFFF',
+              boxShadow: '0 0 0 3px rgba(2, 132, 199, 0.14)',
+            },
+          },
+        }}
         InputProps={{
           endAdornment: (
             <InputAdornment position="end">
@@ -311,7 +335,7 @@ export function LoginFormFields({
       />
 
       {error && (
-        <Alert severity="error" sx={{ py: 0.5 }}>
+        <Alert severity="error" sx={{ py: 0.5, borderRadius: '10px' }}>
           {error}
         </Alert>
       )}
@@ -322,12 +346,22 @@ export function LoginFormFields({
         fullWidth
         size="large"
         disabled={loading}
+        endIcon={!loading ? <ArrowRight size={18} /> : null}
         sx={{
-          bgcolor: accent,
+          background: `linear-gradient(135deg, ${accent} 0%, ${accentDark} 100%)`,
           color: '#FFFFFF',
-          py: 1.2,
+          py: 1.35,
+          borderRadius: '10px',
           fontWeight: 700,
-          '&:hover': { bgcolor: accentDark },
+          fontSize: '0.95rem',
+          textTransform: 'none',
+          boxShadow: '0 10px 24px rgba(2, 132, 199, 0.32)',
+          transition: 'transform 0.15s ease, box-shadow 0.2s ease',
+          '&:hover': {
+            background: `linear-gradient(135deg, ${accentDark} 0%, #075985 100%)`,
+            transform: 'translateY(-1px)',
+            boxShadow: '0 14px 28px rgba(2, 132, 199, 0.42)',
+          },
         }}
       >
         {loading ? 'Signing in…' : submitLabel}
