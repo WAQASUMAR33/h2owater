@@ -2151,7 +2151,7 @@ function FinancePageContent() {
         printableContainer.style.zIndex = '9999';
         printableContainer.style.backgroundColor = 'white';
         styleEl.textContent = isThermal
-          ? `@media print { @page { size: 80mm portrait !important; margin: 0 !important; } body { margin: 0 !important; padding: 0 !important; } }`
+          ? `@media print { @page { size: 80mm auto !important; margin: 0mm !important; } html, body { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; } }`
           : `@media print { @page { size: ${PURCHASE_INVOICE_PAGE_AT_PAGE}; margin: 0.5cm 1cm !important; } }`;
         document.body.classList.add(className);
       }
@@ -2199,7 +2199,7 @@ function FinancePageContent() {
       let styleEl = document.getElementById(styleId);
       if (!styleEl) { styleEl = document.createElement('style'); styleEl.id = styleId; document.head.appendChild(styleEl); }
       styleEl.textContent = isThermal
-        ? `@media print { @page { size: 80mm portrait !important; margin: 0 !important; } body { margin: 0 !important; padding: 0 !important; } }`
+        ? `@media print { @page { size: 80mm auto !important; margin: 0mm !important; } html, body { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; } }`
         : `@media print { @page { size: A4 portrait !important; margin: 0.5cm 1cm !important; } }`;
       document.body.classList.add(className);
       setTimeout(() => {
@@ -2279,7 +2279,7 @@ function FinancePageContent() {
       let styleEl = document.getElementById(styleId);
       if (!styleEl) { styleEl = document.createElement('style'); styleEl.id = styleId; document.head.appendChild(styleEl); }
       styleEl.textContent = isThermal
-        ? `@media print { @page { size: 80mm portrait !important; margin: 0 !important; } body { margin: 0 !important; padding: 0 !important; } }`
+        ? `@media print { @page { size: 80mm auto !important; margin: 0mm !important; } html, body { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; } }`
         : `@media print { @page { size: A4 portrait !important; margin: 0.5cm 1cm !important; } }`;
       document.body.classList.add(className);
       setTimeout(() => {
@@ -7221,14 +7221,16 @@ function FinancePageContent() {
           <Box
             id="printable-invoice-thermal-finance"
             sx={{
-              width: '78mm',
-              maxWidth: '78mm',
+              width: '100%',
+              maxWidth: '72mm',
               bgcolor: '#ffffff',
               color: '#000000',
               mx: 'auto',
-              p: '2mm',
-              fontFamily: 'monospace, Arial, sans-serif',
+              p: '1.5mm 2mm',
+              fontFamily: 'Arial, Helvetica, sans-serif',
+              fontVariantNumeric: 'tabular-nums',
               boxSizing: 'border-box',
+              overflow: 'hidden',
               display: 'none',
             }}
           >
@@ -7399,12 +7401,14 @@ function FinancePageContent() {
             display: block !important;
             position: absolute !important;
             left: 0 !important;
+            right: 0 !important;
             top: 0 !important;
-            width: 78mm !important;
-            max-width: 78mm !important;
+            width: 100% !important;
+            max-width: 72mm !important;
             margin: 0 auto !important;
-            padding: 2mm !important;
+            padding: 1.5mm 2mm !important;
             box-sizing: border-box !important;
+            overflow: hidden !important;
             z-index: 99999 !important;
             background: white !important;
           }

@@ -5475,12 +5475,15 @@ function SalesPageContent() {
         styleElement.textContent = `
           @media print {
             @page {
-              size: 80mm portrait !important;
-              margin: 0 !important;
+              size: 80mm auto !important;
+              margin: 0mm !important;
             }
-            body {
+            html, body {
+              width: 100% !important;
+              max-width: 100% !important;
               margin: 0 !important;
               padding: 0 !important;
+              overflow: visible !important;
             }
           }
         `;
@@ -9544,14 +9547,16 @@ function SalesPageContent() {
 
           body.print-thermal #printable-invoice-thermal {
             display: block !important;
-            position: fixed !important;
+            position: absolute !important;
             left: 0 !important;
+            right: 0 !important;
             top: 0 !important;
-            width: 78mm !important;
-            max-width: 78mm !important;
-            margin: 0 !important;
-            padding: 2mm !important;
+            width: 100% !important;
+            max-width: 72mm !important;
+            margin: 0 auto !important;
+            padding: 1.5mm 2mm !important;
             box-sizing: border-box !important;
+            overflow: hidden !important;
             z-index: 999999 !important;
             background: #ffffff !important;
             color: #000000 !important;
@@ -10580,14 +10585,16 @@ function SalesPageContent() {
           <Box
             id="printable-invoice-thermal"
             sx={{
-              width: '78mm',
-              maxWidth: '78mm',
+              width: '100%',
+              maxWidth: '72mm',
               bgcolor: '#ffffff',
               color: '#000000',
               mx: 'auto',
-              p: '2mm',
-              fontFamily: 'monospace, Arial, sans-serif',
+              p: '1.5mm 2mm',
+              fontFamily: 'Arial, Helvetica, sans-serif',
+              fontVariantNumeric: 'tabular-nums',
               boxSizing: 'border-box',
+              overflow: 'hidden',
               display: 'none',
             }}
           >
@@ -10598,127 +10605,129 @@ function SalesPageContent() {
             />
 
             {/* Meta */}
-            <Box sx={{ py: 0.75, fontSize: '11px', borderBottom: '1px dashed #000', color: '#000' }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>Inv #: <strong>{getBillDisplayNo(activeBillData)}</strong></span>
-                <span>Date: <strong>{formatDatePK(activeBillData?.created_at) || '—'}</strong></span>
+            <Box sx={{ py: 0.6, fontSize: '10.5px', lineHeight: 1.35, borderBottom: '1px dashed #000', color: '#000' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: '4px', width: '100%' }}>
+                <span style={{ minWidth: 0 }}>Inv #: <strong>{getBillDisplayNo(activeBillData)}</strong></span>
+                <span style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>Date: <strong>{formatDatePK(activeBillData?.created_at) || '—'}</strong></span>
               </Box>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.25 }}>
-                <span>Time: <strong>{formatTimePK(activeBillData?.created_at) || '—'}</strong></span>
-                <span>Type: <strong>{activeBillData.bill_type || 'BILL'}</strong></span>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: '4px', mt: 0.25, width: '100%' }}>
+                <span style={{ minWidth: 0 }}>Time: <strong>{formatTimePK(activeBillData?.created_at) || '—'}</strong></span>
+                <span style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>Type: <strong>{activeBillData.bill_type || 'BILL'}</strong></span>
               </Box>
-              <Box sx={{ mt: 0.25 }}>
+              <Box sx={{ mt: 0.25, wordBreak: 'break-word' }}>
                 <span>Cust: <strong>{activeBillData.customer?.cus_name || 'Cash Customer'}</strong></span>
               </Box>
-              <Box sx={{ mt: 0.25 }}>
+              <Box sx={{ mt: 0.25, wordBreak: 'break-word' }}>
                 <span>Created By: <strong>{getCreatedByName(activeBillData, currentUser)}</strong></span>
               </Box>
               {activeBillData.customer?.cus_phone_no && (
-                <Box sx={{ mt: 0.25 }}>
+                <Box sx={{ mt: 0.25, wordBreak: 'break-word' }}>
                   <span>Phone: <strong>{activeBillData.customer.cus_phone_no}</strong></span>
                 </Box>
               )}
             </Box>
 
             {/* Items Header */}
-            <Box sx={{ borderBottom: '1px solid #000', py: 0.5, my: 0.5, fontWeight: 'bold', fontSize: '11px', color: '#000' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <Typography sx={{ fontSize: '11px', fontWeight: 'bold', flex: 1, color: '#000' }}>Item Description</Typography>
-                <Typography sx={{ fontSize: '11px', fontWeight: 'bold', width: '35px', textAlign: 'center', color: '#000' }}>Qty</Typography>
-                <Typography sx={{ fontSize: '11px', fontWeight: 'bold', width: '50px', textAlign: 'right', color: '#000' }}>Rate</Typography>
-                <Typography sx={{ fontSize: '11px', fontWeight: 'bold', width: '55px', textAlign: 'right', color: '#000' }}>Total</Typography>
+            <Box sx={{ borderBottom: '1.5px solid #000', py: 0.45, my: 0.4, fontWeight: 'bold', fontSize: '10.5px', color: '#000', width: '100%' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                <Typography sx={{ fontSize: '10.5px', fontWeight: 'bold', flex: '1 1 auto', minWidth: 0, pr: '4px', color: '#000' }}>Item</Typography>
+                <Typography sx={{ fontSize: '10.5px', fontWeight: 'bold', width: '14%', flexShrink: 0, textAlign: 'center', color: '#000' }}>Qty</Typography>
+                <Typography sx={{ fontSize: '10.5px', fontWeight: 'bold', width: '22%', flexShrink: 0, textAlign: 'right', color: '#000' }}>Rate</Typography>
+                <Typography sx={{ fontSize: '10.5px', fontWeight: 'bold', width: '26%', flexShrink: 0, textAlign: 'right', color: '#000' }}>Total</Typography>
               </Box>
             </Box>
 
             {/* Items List */}
-            <Box sx={{ borderBottom: '1px dashed #000', pb: 0.75, mb: 0.75 }}>
+            <Box sx={{ borderBottom: '1px dashed #000', pb: 0.6, mb: 0.6, width: '100%' }}>
               {activeBillData.sale_details && activeBillData.sale_details.length > 0 ? (
                 getSaleDetailsInAddOrder(activeBillData.sale_details).map((d, i) => (
-                  <Box key={d.sale_detail_id || i} sx={{ mb: 0.75 }}>
-                    <Typography sx={{ fontSize: '11px', fontWeight: 'bold', color: '#000', wordBreak: 'break-word' }}>
+                  <Box key={d.sale_detail_id || i} sx={{ mb: 0.6, width: '100%' }}>
+                    <Typography sx={{ fontSize: '10.5px', fontWeight: 'bold', lineHeight: 1.25, color: '#000', wordBreak: 'break-word' }}>
                       {d.product?.pro_title || 'Item'}{d.size && String(d.size).trim() !== '' ? ` (Size: ${d.size})` : ''}
                     </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', color: '#000' }}>
-                      <Box sx={{ flex: 1 }} />
-                      <Typography sx={{ fontSize: '11px', width: '35px', textAlign: 'center', color: '#000' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', color: '#000', mt: 0.15 }}>
+                      <Box sx={{ flex: '1 1 auto', minWidth: 0 }} />
+                      <Typography sx={{ fontSize: '10.5px', width: '14%', flexShrink: 0, textAlign: 'center', color: '#000' }}>
                         {fmtRateQty(d.qnty)}
                       </Typography>
-                      <Typography sx={{ fontSize: '11px', fontWeight: 'bold', width: '50px', textAlign: 'right', color: '#000' }}>
+                      <Typography sx={{ fontSize: '10.5px', fontWeight: 'bold', width: '22%', flexShrink: 0, textAlign: 'right', whiteSpace: 'nowrap', color: '#000' }}>
                         {fmtRateQty(d.unit_rate)}
                       </Typography>
-                      <Typography sx={{ fontSize: '11px', fontWeight: 'bold', width: '55px', textAlign: 'right', color: '#000' }}>
+                      <Typography sx={{ fontSize: '10.5px', fontWeight: 'bold', width: '26%', flexShrink: 0, textAlign: 'right', whiteSpace: 'nowrap', color: '#000' }}>
                         {fmtAmt(d.total_amount)}
                       </Typography>
                     </Box>
                   </Box>
                 ))
               ) : (
-                <Typography sx={{ fontSize: '11px', textAlign: 'center', py: 0.5, color: '#000' }}>No items</Typography>
+                <Typography sx={{ fontSize: '10.5px', textAlign: 'center', py: 0.5, color: '#000' }}>No items</Typography>
               )}
             </Box>
 
             {/* Financial Summary */}
-            <Box sx={{ fontSize: '11px', lineHeight: 1.4, color: '#000' }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography sx={{ fontSize: '11px', color: '#000' }}>Subtotal</Typography>
-                <Typography sx={{ fontSize: '11px', color: '#000' }}>{fmtAmt(subtotalAmount)}</Typography>
+            <Box sx={{ fontSize: '10.5px', lineHeight: 1.4, color: '#000', width: '100%' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px' }}>
+                <Typography sx={{ fontSize: '10.5px', color: '#000', minWidth: 0 }}>Subtotal</Typography>
+                <Typography sx={{ fontSize: '10.5px', color: '#000', flexShrink: 0, whiteSpace: 'nowrap', textAlign: 'right' }}>{fmtAmt(subtotalAmount)}</Typography>
               </Box>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography sx={{ fontSize: '11px', color: '#000' }}>Discount</Typography>
-                <Typography sx={{ fontSize: '11px', color: '#000' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px' }}>
+                <Typography sx={{ fontSize: '10.5px', color: '#000', minWidth: 0 }}>Discount</Typography>
+                <Typography sx={{ fontSize: '10.5px', color: '#000', flexShrink: 0, whiteSpace: 'nowrap', textAlign: 'right' }}>
                   {discountAmount > 0 ? `-${fmtAmt(discountAmount)}` : '0'}
                 </Typography>
               </Box>
               {shippingAmount > 0 && (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography sx={{ fontSize: '11px', color: '#000' }}>Shipping / Delivery</Typography>
-                  <Typography sx={{ fontSize: '11px', color: '#000' }}>+{fmtAmt(shippingAmount)}</Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px' }}>
+                  <Typography sx={{ fontSize: '10.5px', color: '#000', minWidth: 0 }}>Shipping / Delivery</Typography>
+                  <Typography sx={{ fontSize: '10.5px', color: '#000', flexShrink: 0, whiteSpace: 'nowrap', textAlign: 'right' }}>+{fmtAmt(shippingAmount)}</Typography>
                 </Box>
               )}
               {labourAmount > 0 && (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography sx={{ fontSize: '11px', color: '#000' }}>Labour Charges</Typography>
-                  <Typography sx={{ fontSize: '11px', color: '#000' }}>+{fmtAmt(labourAmount)}</Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px' }}>
+                  <Typography sx={{ fontSize: '10.5px', color: '#000', minWidth: 0 }}>Labour Charges</Typography>
+                  <Typography sx={{ fontSize: '10.5px', color: '#000', flexShrink: 0, whiteSpace: 'nowrap', textAlign: 'right' }}>+{fmtAmt(labourAmount)}</Typography>
                 </Box>
               )}
               <Box
                 sx={{
                   display: 'flex',
                   justifyContent: 'space-between',
+                  alignItems: 'baseline',
+                  gap: '6px',
                   fontWeight: '900',
-                  fontSize: '12px',
+                  fontSize: '11.5px',
                   borderTop: '2px solid #000',
                   borderBottom: '2px solid #000',
-                  py: 0.25,
-                  my: 0.5,
+                  py: 0.3,
+                  my: 0.45,
                 }}
               >
-                <Typography sx={{ fontSize: '12px', fontWeight: '900', color: '#000' }}>GRAND TOTAL</Typography>
-                <Typography sx={{ fontSize: '12px', fontWeight: '900', color: '#000' }}>{fmtAmt(totalAmount)}</Typography>
+                <Typography sx={{ fontSize: '11.5px', fontWeight: '900', color: '#000', minWidth: 0 }}>GRAND TOTAL</Typography>
+                <Typography sx={{ fontSize: '11.5px', fontWeight: '900', color: '#000', flexShrink: 0, whiteSpace: 'nowrap', textAlign: 'right' }}>{fmtAmt(totalAmount)}</Typography>
               </Box>
 
               {/* Payments */}
               {parseFloat(activeBillData.cash_payment || 0) > 0 && (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography sx={{ fontSize: '11px', color: '#000' }}>Cash Paid</Typography>
-                  <Typography sx={{ fontSize: '11px', color: '#000' }}>{fmtAmt(activeBillData.cash_payment)}</Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px' }}>
+                  <Typography sx={{ fontSize: '10.5px', color: '#000', minWidth: 0 }}>Cash Paid</Typography>
+                  <Typography sx={{ fontSize: '10.5px', color: '#000', flexShrink: 0, whiteSpace: 'nowrap', textAlign: 'right' }}>{fmtAmt(activeBillData.cash_payment)}</Typography>
                 </Box>
               )}
               {parseFloat(activeBillData.bank_payment || 0) > 0 && (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography sx={{ fontSize: '11px', color: '#000' }}>Bank ({activeBillData.bank_title || 'Bank'})</Typography>
-                  <Typography sx={{ fontSize: '11px', color: '#000' }}>{fmtAmt(activeBillData.bank_payment)}</Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px' }}>
+                  <Typography sx={{ fontSize: '10.5px', color: '#000', minWidth: 0, wordBreak: 'break-word' }}>Bank ({activeBillData.bank_title || 'Bank'})</Typography>
+                  <Typography sx={{ fontSize: '10.5px', color: '#000', flexShrink: 0, whiteSpace: 'nowrap', textAlign: 'right' }}>{fmtAmt(activeBillData.bank_payment)}</Typography>
                 </Box>
               )}
               {!isWalkinCustomer(activeBillData?.customer) && activeBillData.previous_balance !== undefined && parseFloat(activeBillData.previous_balance || 0) !== 0 && (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography sx={{ fontSize: '11px', color: '#000' }}>Prev Balance</Typography>
-                  <Typography sx={{ fontSize: '11px', color: '#000' }}>{fmtAmt(activeBillData.previous_balance)}</Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px' }}>
+                  <Typography sx={{ fontSize: '10.5px', color: '#000', minWidth: 0 }}>Prev Balance</Typography>
+                  <Typography sx={{ fontSize: '10.5px', color: '#000', flexShrink: 0, whiteSpace: 'nowrap', textAlign: 'right' }}>{fmtAmt(activeBillData.previous_balance)}</Typography>
                 </Box>
               )}
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', mt: 0.5, pt: 0.5, borderTop: '1px dashed #000' }}>
-                <Typography sx={{ fontSize: '11px', fontWeight: 'bold', color: '#000' }}>Remaining Balance</Typography>
-                <Typography sx={{ fontSize: '11px', fontWeight: 'bold', color: '#000' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px', fontWeight: 'bold', mt: 0.45, pt: 0.45, borderTop: '1px dashed #000' }}>
+                <Typography sx={{ fontSize: '10.5px', fontWeight: 'bold', color: '#000', minWidth: 0 }}>Remaining Balance</Typography>
+                <Typography sx={{ fontSize: '10.5px', fontWeight: 'bold', color: '#000', flexShrink: 0, whiteSpace: 'nowrap', textAlign: 'right' }}>
                   {fmtAmt(balanceAmount)}
                 </Typography>
               </Box>

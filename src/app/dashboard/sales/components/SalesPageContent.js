@@ -4680,12 +4680,15 @@ export default function SalesPageContent() {
         styleElement.textContent = `
           @media print {
             @page {
-              size: 80mm portrait !important;
-              margin: 0 !important;
+              size: 80mm auto !important;
+              margin: 0mm !important;
             }
-            body {
+            html, body {
+              width: 100% !important;
+              max-width: 100% !important;
               margin: 0 !important;
               padding: 0 !important;
+              overflow: visible !important;
             }
           }
         `;

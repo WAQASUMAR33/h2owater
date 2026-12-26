@@ -6018,12 +6018,14 @@ function PurchasesPageContent() {
               display: block !important;
               position: absolute !important;
               left: 0 !important;
+              right: 0 !important;
               top: 0 !important;
-              width: 80mm !important;
-              max-width: 80mm !important;
-              margin: 0 !important;
-              padding: 4mm !important;
+              width: 100% !important;
+              max-width: 72mm !important;
+              margin: 0 auto !important;
+              padding: 1.5mm 2mm !important;
               box-sizing: border-box !important;
+              overflow: hidden !important;
             }
           }
         `}</style>
@@ -6196,12 +6198,14 @@ function PurchasesPageContent() {
               display: block !important;
               position: absolute !important;
               left: 0 !important;
+              right: 0 !important;
               top: 0 !important;
-              width: 80mm !important;
-              max-width: 80mm !important;
-              margin: 0 !important;
-              padding: 4mm !important;
+              width: 100% !important;
+              max-width: 72mm !important;
+              margin: 0 auto !important;
+              padding: 1.5mm 2mm !important;
               box-sizing: border-box !important;
+              overflow: hidden !important;
             }
           }
         `}</style>

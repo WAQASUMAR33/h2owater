@@ -2839,7 +2839,7 @@ function OrdersPageContent() {
       };
 
       // Make container visible and position it for print
-      printableContainer.style.position = 'fixed';
+      printableContainer.style.position = isThermal ? 'absolute' : 'fixed';
       printableContainer.style.left = '0';
       printableContainer.style.top = '0';
       printableContainer.style.visibility = 'visible';
@@ -2860,12 +2860,15 @@ function OrdersPageContent() {
         styleElement.textContent = `
           @media print {
             @page {
-              size: 80mm portrait !important;
-              margin: 0 !important;
+              size: 80mm auto !important;
+              margin: 0mm !important;
             }
-            body {
+            html, body {
+              width: 100% !important;
+              max-width: 100% !important;
               margin: 0 !important;
               padding: 0 !important;
+              overflow: visible !important;
             }
           }
         `;
@@ -5514,14 +5517,16 @@ function OrdersPageContent() {
 
           body.print-thermal #printable-invoice-thermal {
             display: block !important;
-            position: fixed !important;
+            position: absolute !important;
             left: 0 !important;
+            right: 0 !important;
             top: 0 !important;
-            width: 78mm !important;
-            max-width: 78mm !important;
-            margin: 0 !important;
-            padding: 2mm !important;
+            width: 100% !important;
+            max-width: 72mm !important;
+            margin: 0 auto !important;
+            padding: 1.5mm 2mm !important;
             box-sizing: border-box !important;
+            overflow: hidden !important;
             z-index: 999999 !important;
             background: #ffffff !important;
             color: #000000 !important;
@@ -5865,14 +5870,16 @@ function OrdersPageContent() {
           <Box
             id="printable-invoice-thermal"
             sx={{
-              width: '78mm',
-              maxWidth: '78mm',
+              width: '100%',
+              maxWidth: '72mm',
               bgcolor: '#ffffff',
               color: '#000000',
               mx: 'auto',
-              p: '2mm',
-              fontFamily: 'monospace, Arial, sans-serif',
+              p: '1.5mm 2mm',
+              fontFamily: 'Arial, Helvetica, sans-serif',
+              fontVariantNumeric: 'tabular-nums',
               boxSizing: 'border-box',
+              overflow: 'hidden',
               display: 'none',
             }}
           >

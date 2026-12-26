@@ -313,17 +313,19 @@ function QuotationPrintTemplates({ billData, copyType = 'OFFICE COPY' }) {
       </Box>
 
       {/* Thermal — off screen until print */}
-      <Box sx={{ position: 'absolute', left: '-9999px', top: '-9999px', width: '80mm', overflow: 'hidden', pointerEvents: 'none' }}>
+      <Box sx={{ position: 'absolute', left: '-9999px', top: '-9999px', width: '72mm', overflow: 'hidden', pointerEvents: 'none' }}>
         <Box
           id="printable-invoice-thermal"
           sx={{
-            width: '78mm',
-            maxWidth: '78mm',
+            width: '100%',
+            maxWidth: '72mm',
             bgcolor: '#fff',
             color: '#000',
-            p: '2mm',
-            fontFamily: 'monospace, Arial, sans-serif',
+            p: '1.5mm 2mm',
+            fontFamily: 'Arial, Helvetica, sans-serif',
+            fontVariantNumeric: 'tabular-nums',
             boxSizing: 'border-box',
+            overflow: 'hidden',
           }}
         >
           <Box sx={{ textAlign: 'center', pb: 1, borderBottom: '2px solid #000' }}>
@@ -1518,7 +1520,7 @@ function QuotationsPageContent() {
       }
 
       styleElement.textContent = actualMode === 'THERMAL'
-        ? `@media print { @page { size: 80mm portrait !important; margin: 0 !important; } body { margin: 0 !important; padding: 0 !important; } }`
+        ? `@media print { @page { size: 80mm auto !important; margin: 0mm !important; } html, body { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; } }`
         : `@media print { @page { size: A4 portrait !important; margin: 0.5cm 1cm !important; } }`;
 
       document.body.classList.add(className);
@@ -3002,14 +3004,16 @@ function QuotationsPageContent() {
 
           body.print-thermal #printable-invoice-thermal {
             display: block !important;
-            position: fixed !important;
+            position: absolute !important;
             left: 0 !important;
+            right: 0 !important;
             top: 0 !important;
-            width: 78mm !important;
-            max-width: 78mm !important;
-            margin: 0 !important;
-            padding: 2mm !important;
+            width: 100% !important;
+            max-width: 72mm !important;
+            margin: 0 auto !important;
+            padding: 1.5mm 2mm !important;
             box-sizing: border-box !important;
+            overflow: hidden !important;
             z-index: 999999 !important;
             background: #ffffff !important;
             color: #000000 !important;
