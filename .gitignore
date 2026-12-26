@@ -54,3 +54,5 @@ npm
 Sending
 pos-system@0.1.0
 *.sql
+.vercel
+.env*
