@@ -94,8 +94,7 @@ export async function GET(request) {
       });
 
       if (!product) return errorResponse('Product not found', 404);
-      const brandMap = await fetchBrandMap(branchId, product.pro_id);
-      return NextResponse.json({ ...product, pro_brand: brandMap.get(product.pro_id) ?? product.pro_brand ?? '' });
+      return NextResponse.json({ ...product, pro_brand: product.pro_brand ?? '' });
     }
 
     // Build where clause for filtering
@@ -173,8 +172,7 @@ export async function GET(request) {
         orderBy: { created_at: 'desc' },
       });
 
-      const brandMap = await fetchBrandMap(branchId);
-      return NextResponse.json(products.map((p) => ({ ...p, pro_brand: brandMap.get(p.pro_id) ?? p.pro_brand ?? '' })));
+      return NextResponse.json(products.map((p) => ({ ...p, pro_brand: p.pro_brand ?? '' })));
     } catch (includeError) {
       console.error('❌ Error with include:', includeError);
       // Fallback to simple query
@@ -182,8 +180,7 @@ export async function GET(request) {
         where: whereClause,
         orderBy: { created_at: 'desc' },
       });
-      const brandMap = await fetchBrandMap(branchId);
-      return NextResponse.json(products.map((p) => ({ ...p, pro_brand: brandMap.get(p.pro_id) ?? p.pro_brand ?? '' })));
+      return NextResponse.json(products.map((p) => ({ ...p, pro_brand: p.pro_brand ?? '' })));
     }
   } catch (err) {
     console.error('❌ Error fetching products:', err);

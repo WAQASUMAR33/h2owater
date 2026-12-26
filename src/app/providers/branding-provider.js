@@ -22,7 +22,7 @@ export function BrandingProvider({ children }) {
 
   const fetchBranding = useCallback(async () => {
     try {
-      const res = await fetch('/api/branding', { cache: 'no-store' });
+      const res = await fetch('/api/branding');
       if (!res.ok) return getActiveBranding();
       const data = await res.json();
       const normalized = setActiveBranding(data, { broadcast: false });

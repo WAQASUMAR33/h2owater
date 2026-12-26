@@ -155,7 +155,7 @@ export function getDedicatedBranchClient(branch) {
 }
 
 export const centralPrisma = globalForPrisma.centralPrisma || createBaseClient(true);
-if (process.env.NODE_ENV !== 'production') globalForPrisma.centralPrisma = centralPrisma;
+globalForPrisma.centralPrisma = centralPrisma;
 
 function resolveRequestClient() {
   const dedicated = getActiveBranchPrisma();

@@ -3,6 +3,22 @@ import { centralPrisma } from '@/lib/prisma';
 import { DEFAULT_BRANDING, normalizeBranding } from '@/lib/branding';
 
 let tableEnsured = false;
+const brandingCache = new Map();
+const BRANDING_CACHE_TTL_MS = 5 * 60 * 1000;
+
+function getCachedBranding(branchId) {
+  const entry = brandingCache.get(branchId);
+  if (!entry) return null;
+  if (Date.now() - entry.ts > BRANDING_CACHE_TTL_MS) {
+    brandingCache.delete(branchId);
+    return null;
+  }
+  return entry.data;
+}
+
+function setCachedBranding(branchId, data) {
+  brandingCache.set(branchId, { data, ts: Date.now() });
+}
 
 async function ensureBrandingTable() {
   if (tableEnsured) return;
@@ -54,14 +70,20 @@ function resolveUserId(request) {
   }
 }
 
-async function fetchBranchBranding(branchId) {
+async function fetchBranchBranding(branchId, { bypassCache = false } = {}) {
+  if (!bypassCache) {
+    const cached = getCachedBranding(branchId);
+    if (cached) return cached;
+  }
   await ensureBrandingTable();
   const rows = await centralPrisma.$queryRawUnsafe(
     'SELECT * FROM business_branding WHERE branch_id = ? LIMIT 1',
     branchId
   );
   if (Array.isArray(rows) && rows.length > 0) {
-    return normalizeBranding(rows[0]);
+    const normalized = normalizeBranding(rows[0]);
+    setCachedBranding(branchId, normalized);
+    return normalized;
   }
 
   // Auto-seed default record on first read so DB is immediately populated
@@ -95,14 +117,20 @@ async function fetchBranchBranding(branchId) {
     'SELECT * FROM business_branding WHERE branch_id = ? LIMIT 1',
     branchId
   );
-  return normalizeBranding(seeded?.[0] || DEFAULT_BRANDING);
+  const result = normalizeBranding(seeded?.[0] || DEFAULT_BRANDING);
+  setCachedBranding(branchId, result);
+  return result;
 }
 
 export async function GET(request) {
   try {
     const branchId = resolveBranchId(request);
     const branding = await fetchBranchBranding(branchId);
-    return NextResponse.json(branding);
+    return NextResponse.json(branding, {
+      headers: {
+        'Cache-Control': 'public, max-age=60, s-maxage=60, stale-while-revalidate=300',
+      },
+    });
   } catch (err) {
     console.error('GET /api/branding error:', err?.message || err);
     // Graceful fallback so login/UI still renders even if DB is temporarily offline
@@ -202,7 +230,7 @@ async function handleSave(request) {
       // Non-fatal sync
     }
 
-    const saved = await fetchBranchBranding(branchId);
+    const saved = await fetchBranchBranding(branchId, { bypassCache: true });
     return NextResponse.json({
       message: 'Business branding saved successfully.',
       branding: saved,

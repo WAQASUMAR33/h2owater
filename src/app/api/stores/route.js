@@ -3,6 +3,9 @@ import prisma from '@/lib/prisma';
 import { resolveBranchId, mergeBranchWhere, withBranchData } from '@/lib/branch-server';
 import { initBranchScope } from '@/lib/branch-server';
 
+const storesCache = new Map();
+const STORES_CACHE_TTL_MS = 5 * 60 * 1000;
+
 // GET - Fetch all stores
 export async function GET(request) {
   const __branchScope = await initBranchScope(request);
@@ -10,6 +13,14 @@ export async function GET(request) {
 
   try {
     const branchId = resolveBranchId(request);
+    const cached = storesCache.get(branchId);
+    if (cached && Date.now() - cached.ts < STORES_CACHE_TTL_MS) {
+      return NextResponse.json(
+        { success: true, data: cached.data },
+        { headers: { 'Cache-Control': 'private, max-age=60, stale-while-revalidate=300' } }
+      );
+    }
+
     const stores = await prisma.store.findMany({
       where: mergeBranchWhere(branchId, {}),
       orderBy: {
@@ -17,10 +28,12 @@ export async function GET(request) {
       }
     });
 
-    return NextResponse.json({
-      success: true,
-      data: stores
-    });
+    storesCache.set(branchId, { data: stores, ts: Date.now() });
+
+    return NextResponse.json(
+      { success: true, data: stores },
+      { headers: { 'Cache-Control': 'private, max-age=60, stale-while-revalidate=300' } }
+    );
   } catch (error) {
     console.error('Error fetching stores:', error);
     return NextResponse.json(

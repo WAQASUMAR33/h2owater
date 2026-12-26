@@ -187,6 +187,46 @@ async function main() {
     lowStock: 15,
     packing: '6L Single Bottle',
   });
+  const p19Refill = await ensureProduct(branchId, storeId, cat19L.cat.cat_id, cat19L.sub.sub_cat_id, {
+    title: 'H2O 19L Refill Bottle',
+    description: '19 Liter sanitized refill mineral water bottle',
+    cost: 40,
+    sale: 160,
+    wholesale: 130,
+    stock: 200,
+    lowStock: 40,
+    packing: '19L Refill Exchange',
+  });
+  const p1LPack = await ensureProduct(branchId, storeId, catPack.cat.cat_id, catPack.sub.sub_cat_id, {
+    title: 'H2O 1L Bottle (Pack of 12)',
+    description: 'Shrink-wrapped carton pack of 12 x 1 Liter bottles',
+    cost: 290,
+    sale: 580,
+    wholesale: 500,
+    stock: 95,
+    lowStock: 20,
+    packing: '12 x 1L Shrink Pack',
+  });
+  const p330mlPack = await ensureProduct(branchId, storeId, catPack.cat.cat_id, catPack.sub.sub_cat_id, {
+    title: 'H2O 330ml Event Bottle (Pack of 24)',
+    description: 'Mini 330ml mineral water bottles for offices & events',
+    cost: 240,
+    sale: 480,
+    wholesale: 410,
+    stock: 110,
+    lowStock: 25,
+    packing: '24 x 330ml Pack',
+  });
+  const p15Single = await ensureProduct(branchId, storeId, catPet.cat.cat_id, catPet.sub.sub_cat_id, {
+    title: 'H2O 1.5L Single Bottle',
+    description: '1.5 Liter single retail mineral water bottle',
+    cost: 36,
+    sale: 80,
+    wholesale: 65,
+    stock: 180,
+    lowStock: 35,
+    packing: '1.5L Single Bottle',
+  });
 
   // 3. Raw Materials
   const rm19Cap = await ensureRawMaterial(branchId, {
@@ -245,6 +285,46 @@ async function main() {
     stock: 80,
     lowStock: 10,
   });
+  const rm19Bottle = await ensureRawMaterial(branchId, {
+    name: '19L Empty PC Bottle (New)',
+    description: 'Heavy-duty polycarbonate 19L dispenser bottle',
+    unit: 'pcs',
+    cost: 520,
+    stock: 350,
+    lowStock: 50,
+  });
+  const rm1LPreform = await ensureRawMaterial(branchId, {
+    name: '1L PET Preform (24g)',
+    description: 'Clear food-grade PET preform for 1L bottles',
+    unit: 'pcs',
+    cost: 13.5,
+    stock: 4000,
+    lowStock: 600,
+  });
+  const rm330Preform = await ensureRawMaterial(branchId, {
+    name: '330ml PET Preform (12g)',
+    description: 'Clear food-grade PET preform for 330ml event bottles',
+    unit: 'pcs',
+    cost: 7.5,
+    stock: 6000,
+    lowStock: 1000,
+  });
+  const rmNeckSleeve = await ensureRawMaterial(branchId, {
+    name: '19L Neck Shrink Sleeve',
+    description: 'Tamper-evident heat-shrink neck seal for 19L bottles',
+    unit: 'pcs',
+    cost: 3.5,
+    stock: 2500,
+    lowStock: 400,
+  });
+  const rmAntiscalant = await ensureRawMaterial(branchId, {
+    name: 'RO Membrane Antiscalant',
+    description: 'Food-grade RO plant membrane protection chemical',
+    unit: 'liter',
+    cost: 650,
+    stock: 45,
+    lowStock: 10,
+  });
 
   // 4. Product Formulas (BOM)
   const formulas = [
@@ -282,6 +362,43 @@ async function main() {
         { rm: rm19Cap, qty: 1 },
         { rm: rmLabel, qty: 1 },
         { rm: rmMineral, qty: 0.002 },
+      ],
+    },
+    {
+      product: p19Refill,
+      items: [
+        { rm: rm19Cap, qty: 1 },
+        { rm: rmNeckSleeve, qty: 1 },
+        { rm: rmMineral, qty: 0.005 },
+      ],
+    },
+    {
+      product: p1LPack,
+      items: [
+        { rm: rm1LPreform, qty: 12 },
+        { rm: rmPetCap, qty: 12 },
+        { rm: rmLabel, qty: 12 },
+        { rm: rmShrink, qty: 0.045 },
+        { rm: rmMineral, qty: 0.003 },
+      ],
+    },
+    {
+      product: p330mlPack,
+      items: [
+        { rm: rm330Preform, qty: 24 },
+        { rm: rmPetCap, qty: 24 },
+        { rm: rmLabel, qty: 24 },
+        { rm: rmShrink, qty: 0.04 },
+        { rm: rmMineral, qty: 0.002 },
+      ],
+    },
+    {
+      product: p15Single,
+      items: [
+        { rm: rm15Preform, qty: 1 },
+        { rm: rmPetCap, qty: 1 },
+        { rm: rmLabel, qty: 1 },
+        { rm: rmMineral, qty: 0.0005 },
       ],
     },
   ];
