@@ -150,28 +150,35 @@ export function CommercialInvoiceDocument({
         sx={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          gap: 2,
-          pb: 1.5,
-          borderBottom: '2px solid #0F172A',
-          mb: 1.75,
+          alignItems: 'center',
+          gap: 2.5,
+          px: 2,
+          py: 1.75,
+          bgcolor: '#F8FAFC',
+          borderTop: '4px solid #0369A1',
+          borderBottom: '2.5px solid #0F172A',
+          borderLeft: '1px solid #E2E8F0',
+          borderRight: '1px solid #E2E8F0',
+          mb: 2,
+          WebkitPrintColorAdjust: 'exact',
+          printColorAdjust: 'exact',
         }}
       >
-        {/* Left: Logo + Business Info from DB Branding */}
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, minWidth: 0, flex: 1 }}>
+        {/* Left: Large Crisp Logo + Business Info from DB Branding */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0, flex: 1 }}>
           {b.logo_url && (
             <Box
               component="img"
               src={b.logo_url}
               alt={b.title}
               sx={{
-                width: 62,
-                height: 62,
+                width: 104,
+                height: 104,
+                maxWidth: 112,
+                maxHeight: 112,
                 objectFit: 'contain',
                 flexShrink: 0,
-                border: '1px solid #E2E8F0',
-                p: 0.5,
-                bgcolor: '#FFFFFF',
+                display: 'block',
               }}
             />
           )}
@@ -179,12 +186,12 @@ export function CommercialInvoiceDocument({
             <Typography
               component="div"
               sx={{
-                fontSize: '1.25rem',
+                fontSize: '1.5rem',
                 fontWeight: 900,
                 textTransform: 'uppercase',
-                letterSpacing: '0.02em',
+                letterSpacing: '0.025em',
                 color: '#0F172A',
-                lineHeight: 1.2,
+                lineHeight: 1.15,
               }}
             >
               {b.title}
@@ -192,12 +199,13 @@ export function CommercialInvoiceDocument({
             {b.title_urdu && (
               <Typography
                 component="div"
+                className="nastaliq-text"
                 sx={{
-                  fontSize: '0.95rem',
+                  fontSize: '1.05rem',
                   fontWeight: 700,
                   color: '#1E293B',
-                  lineHeight: 1.4,
-                  mt: 0.15,
+                  lineHeight: 1.45,
+                  mt: 0.25,
                 }}
               >
                 {b.title_urdu}
@@ -208,18 +216,18 @@ export function CommercialInvoiceDocument({
                 component="div"
                 sx={{
                   fontSize: '0.78rem',
-                  fontWeight: 700,
-                  color: '#334155',
+                  fontWeight: 800,
+                  color: '#0369A1',
                   textTransform: 'uppercase',
-                  letterSpacing: '0.03em',
-                  mt: 0.1,
+                  letterSpacing: '0.06em',
+                  mt: 0.2,
                 }}
               >
                 {b.subtitle}
               </Typography>
             )}
             {b.address && (
-              <Typography component="div" sx={{ fontSize: '0.78rem', color: '#1E293B', mt: 0.25, lineHeight: 1.35 }}>
+              <Typography component="div" sx={{ fontSize: '0.8rem', color: '#334155', mt: 0.35, lineHeight: 1.35 }}>
                 {b.address}
               </Typography>
             )}
@@ -228,8 +236,8 @@ export function CommercialInvoiceDocument({
                 component="div"
                 className="invoice-store-phone"
                 sx={{
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
+                  fontSize: '0.82rem',
+                  fontWeight: 800,
                   color: '#0F172A',
                   mt: 0.25,
                   fontVariantNumeric: 'tabular-nums',
@@ -246,36 +254,46 @@ export function CommercialInvoiceDocument({
           </Box>
         </Box>
 
-        {/* Right: Italic Underlined Doc Title + Solid Copy Badge */}
-        <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+        {/* Right: Clean Executive Doc Title + High-Contrast Copy Badge */}
+        <Box
+          sx={{
+            textAlign: 'right',
+            flexShrink: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+            pl: 2,
+            borderLeft: '1.5px solid #CBD5E1',
+          }}
+        >
           <Typography
             component="div"
             sx={{
-              fontSize: '1.25rem',
+              fontSize: '1.35rem',
               fontWeight: 900,
-              fontStyle: 'italic',
-              textDecoration: 'underline',
-              textUnderlineOffset: '4px',
-              textDecorationThickness: '2px',
+              textTransform: 'uppercase',
+              letterSpacing: '0.04em',
               color: '#0F172A',
-              lineHeight: 1.2,
+              lineHeight: 1.15,
             }}
           >
             {docTitle}
           </Typography>
+          <Box sx={{ width: 48, height: 3, bgcolor: '#0369A1', mt: 0.65, mb: 0.9 }} />
           {copyLabel && (
             <Box
               component="div"
               sx={{
                 display: 'inline-block',
-                mt: 1,
-                px: 1.75,
-                py: 0.4,
+                px: 2,
+                py: 0.5,
+                borderRadius: '4px',
                 bgcolor: badgeColor,
-                color: '#FFFFFF',
-                fontSize: '0.7rem',
+                color: '#FFFFFF !important',
+                fontSize: '0.72rem',
                 fontWeight: 800,
-                letterSpacing: '0.08em',
+                letterSpacing: '0.1em',
                 textTransform: 'uppercase',
                 WebkitPrintColorAdjust: 'exact',
                 printColorAdjust: 'exact',

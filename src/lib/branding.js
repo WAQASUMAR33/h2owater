@@ -137,7 +137,7 @@ export function escapeBrandingHtml(str) {
 export function buildReceiptHeaderHtml(brandingInput = null, { compact = false, docTitle = '' } = {}) {
   const b = normalizeBranding(brandingInput || getActiveBranding());
   const logoHtml = b.logo_url
-    ? `<div style="margin-bottom:${compact ? '4px' : '6px'};text-align:center;"><img src="${escapeBrandingHtml(b.logo_url)}" alt="${escapeBrandingHtml(b.title)}" style="max-height:${compact ? '42px' : '58px'};max-width:${compact ? '120px' : '180px'};object-fit:contain;display:inline-block;" /></div>`
+    ? `<div style="margin-bottom:${compact ? '6px' : '8px'};text-align:center;"><img src="${escapeBrandingHtml(b.logo_url)}" alt="${escapeBrandingHtml(b.title)}" style="max-height:${compact ? '68px' : '92px'};max-width:${compact ? '150px' : '210px'};object-fit:contain;display:inline-block;" /></div>`
     : '';
 
   const urduHtml = b.title_urdu
@@ -228,7 +228,7 @@ export function buildCommercialInvoiceHtml({
   const itemsTotal = items.reduce((s, it) => s + (parseFloat(it?.amount ?? (parseFloat(it?.qty || 0) * parseFloat(it?.rate || 0))) || 0), 0);
 
   const logoHtml = b.logo_url
-    ? `<img src="${escapeBrandingHtml(b.logo_url)}" alt="${escapeBrandingHtml(b.title)}" style="width:58px;height:58px;object-fit:contain;border:1px solid #E2E8F0;padding:3px;background:#fff;flex-shrink:0;" />`
+    ? `<img src="${escapeBrandingHtml(b.logo_url)}" alt="${escapeBrandingHtml(b.title)}" style="width:102px;height:102px;object-fit:contain;flex-shrink:0;display:block;" />`
     : '';
 
   const itemsHtml = items.length > 0
@@ -266,21 +266,22 @@ export function buildCommercialInvoiceHtml({
 
   return `
     <div style="font-family:'Segoe UI',Arial,sans-serif;color:#0F172A;background:#FFFFFF;padding:18px;box-sizing:border-box;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:12px;border-bottom:2px solid #0F172A;margin-bottom:14px;">
-        <div style="display:flex;align-items:flex-start;gap:12px;flex:1;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px 16px;background:#F8FAFC;border-top:4px solid #0369A1;border-bottom:2.5px solid #0F172A;border-left:1px solid #E2E8F0;border-right:1px solid #E2E8F0;margin-bottom:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+        <div style="display:flex;align-items:center;gap:16px;flex:1;">
           ${logoHtml}
           <div>
-            <div style="font-size:19px;font-weight:900;text-transform:uppercase;line-height:1.2;">${escapeBrandingHtml(b.title)}</div>
-            ${b.title_urdu ? `<div style="font-size:14px;font-weight:700;margin-top:2px;">${escapeBrandingHtml(b.title_urdu)}</div>` : ''}
-            ${b.subtitle ? `<div style="font-size:11px;font-weight:700;color:#334155;text-transform:uppercase;margin-top:1px;">${escapeBrandingHtml(b.subtitle)}</div>` : ''}
-            ${b.address ? `<div style="font-size:12px;color:#1E293B;margin-top:3px;">${escapeBrandingHtml(b.address)}</div>` : ''}
-            ${b.phonesLabel ? `<div style="font-size:12px;font-weight:700;margin-top:3px;">${escapeBrandingHtml(b.phonesLabel)}</div>` : ''}
+            <div style="font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:0.025em;line-height:1.15;color:#0F172A;">${escapeBrandingHtml(b.title)}</div>
+            ${b.title_urdu ? `<div class="nastaliq-text" style="font-size:16px;font-weight:700;margin-top:3px;color:#1E293B;">${escapeBrandingHtml(b.title_urdu)}</div>` : ''}
+            ${b.subtitle ? `<div style="font-size:11.5px;font-weight:800;color:#0369A1;text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;">${escapeBrandingHtml(b.subtitle)}</div>` : ''}
+            ${b.address ? `<div style="font-size:12px;color:#334155;margin-top:4px;">${escapeBrandingHtml(b.address)}</div>` : ''}
+            ${b.phonesLabel ? `<div style="font-size:12.5px;font-weight:800;color:#0F172A;margin-top:3px;">${escapeBrandingHtml(b.phonesLabel)}</div>` : ''}
             ${extra.length > 0 ? `<div style="font-size:11px;color:#475569;margin-top:2px;">${escapeBrandingHtml(extra.join('  |  '))}</div>` : ''}
           </div>
         </div>
-        <div style="text-align:right;flex-shrink:0;">
-          <div style="font-size:19px;font-weight:900;font-style:italic;text-decoration:underline;text-underline-offset:4px;">${escapeBrandingHtml(docTitle)}</div>
-          ${copyLabel ? `<div style="display:inline-block;margin-top:8px;padding:4px 12px;background:${badgeColor};color:#FFFFFF;font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">${escapeBrandingHtml(copyLabel)}</div>` : ''}
+        <div style="text-align:right;flex-shrink:0;padding-left:16px;border-left:1.5px solid #CBD5E1;">
+          <div style="font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:0.04em;color:#0F172A;line-height:1.15;">${escapeBrandingHtml(docTitle)}</div>
+          <div style="width:48px;height:3px;background:#0369A1;margin:6px 0 8px auto;"></div>
+          ${copyLabel ? `<div style="display:inline-block;padding:4px 14px;border-radius:4px;background:${badgeColor};color:#FFFFFF;font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact;">${escapeBrandingHtml(copyLabel)}</div>` : ''}
         </div>
       </div>
 

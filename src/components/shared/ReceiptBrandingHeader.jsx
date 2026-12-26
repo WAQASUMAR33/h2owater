@@ -36,8 +36,8 @@ export function ReceiptBrandingHeader({
             src={b.logo_url}
             alt={b.title}
             sx={{
-              maxHeight: isThermal ? 44 : 62,
-              maxWidth: isThermal ? 130 : 200,
+              maxHeight: isThermal ? 72 : 96,
+              maxWidth: isThermal ? 170 : 240,
               objectFit: 'contain',
               display: 'block',
             }}
