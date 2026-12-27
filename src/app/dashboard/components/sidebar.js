@@ -462,7 +462,7 @@ export default function Sidebar({
     const href = getItemHref(item.id);
 
     return (
-      <Box key={`${item.id}-${item.category}`} sx={{ px: indent ? 0.5 : 1.25, mb: 0.4 }}>
+      <Box key={`${item.id}-${item.category}`} sx={{ px: indent ? 0.4 : 1.15, mb: indent ? 0.35 : 0.45 }}>
         <Link href={href} passHref style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
           <Box
             onClick={(e) => {
@@ -473,24 +473,41 @@ export default function Sidebar({
             sx={{
               display: 'flex',
               alignItems: 'center',
-              gap: 1.5,
-              pl: indent ? 1.5 : 1.5,
+              gap: indent ? 1.15 : 1.35,
+              pl: indent ? 1.1 : 1.15,
               pr: 1.25,
-              py: indent ? 0.72 : 0.92,
-              borderRadius: 0,
+              py: indent ? 0.68 : 0.78,
+              borderRadius: indent ? '9px' : '11px',
               cursor: 'pointer',
               position: 'relative',
+              overflow: 'hidden',
               color: isActive ? SIDEBAR.textOnActive : SIDEBAR.text,
-              bgcolor: isActive ? SIDEBAR.bgActive : 'transparent',
+              background: isActive ? SIDEBAR.bgActive : 'transparent',
               border: isActive ? `1px solid ${SIDEBAR.borderStrong}` : '1px solid transparent',
-              borderLeft: isActive ? `3.5px solid ${SIDEBAR.accent}` : '3.5px solid transparent',
               boxShadow: isActive ? SIDEBAR.accentGlow : 'none',
-              transition: 'background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease',
+              transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+              '&::before': isActive
+                ? {
+                    content: '""',
+                    position: 'absolute',
+                    left: 0,
+                    top: '20%',
+                    height: '60%',
+                    width: '3.5px',
+                    borderRadius: '0 4px 4px 0',
+                    backgroundColor: SIDEBAR.accent,
+                    boxShadow: '0 0 10px rgba(56, 189, 248, 0.85)',
+                  }
+                : undefined,
               '&:hover': {
-                bgcolor: isActive ? SIDEBAR.bgActive : SIDEBAR.bgHover,
+                background: isActive ? SIDEBAR.bgActive : SIDEBAR.bgHover,
+                borderColor: isActive ? SIDEBAR.borderStrong : 'rgba(56, 189, 248, 0.18)',
                 color: '#FFFFFF',
+                transform: isActive ? 'none' : 'translateX(2.5px)',
                 '& .sidebar-nav-icon': {
-                  color: SIDEBAR.accent,
+                  background: isActive ? SIDEBAR.iconBgActive : SIDEBAR.iconBgHover,
+                  color: isActive ? '#FFFFFF' : SIDEBAR.accent,
+                  borderColor: isActive ? 'rgba(125, 211, 252, 0.5)' : 'rgba(56, 189, 248, 0.3)',
                 },
               },
             }}
@@ -498,24 +515,28 @@ export default function Sidebar({
             <Box
               className="sidebar-nav-icon"
               sx={{
-                width: 22,
-                height: 22,
-                borderRadius: 0,
+                width: indent ? 24 : 28,
+                height: indent ? 24 : 28,
+                borderRadius: indent ? '7px' : '8px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
-                bgcolor: 'transparent',
-                color: isActive ? SIDEBAR.accent : SIDEBAR.textMuted,
-                transition: 'color 0.15s ease',
+                background: isActive ? SIDEBAR.iconBgActive : SIDEBAR.iconBg,
+                border: isActive
+                  ? '1px solid rgba(125, 211, 252, 0.5)'
+                  : '1px solid rgba(255, 255, 255, 0.06)',
+                boxShadow: isActive ? '0 2px 8px rgba(14, 165, 233, 0.38)' : 'none',
+                color: isActive ? '#FFFFFF' : SIDEBAR.textMuted,
+                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
               }}
             >
-              <item.icon sx={{ fontSize: indent ? 16 : 19 }} />
+              <item.icon sx={{ fontSize: indent ? 14.5 : 17 }} />
             </Box>
             <Typography
               sx={{
                 flex: 1,
-                fontSize: indent ? '0.8rem' : '0.865rem',
+                fontSize: indent ? '0.795rem' : '0.845rem',
                 fontWeight: isActive ? 700 : 500,
                 letterSpacing: '0.005em',
                 lineHeight: 1.35,
@@ -528,6 +549,19 @@ export default function Sidebar({
             >
               {item.name}
             </Typography>
+            {isActive && (
+              <Box
+                component="span"
+                sx={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: '50%',
+                  bgcolor: SIDEBAR.accent,
+                  boxShadow: '0 0 8px rgba(56, 189, 248, 0.9)',
+                  flexShrink: 0,
+                }}
+              />
+            )}
           </Box>
         </Link>
       </Box>
@@ -552,21 +586,22 @@ export default function Sidebar({
               }
             }}
             sx={{
-              borderRadius: 0,
-              mb: 0.35,
-              mx: 0.5,
+              borderRadius: '10px',
+              mb: 0.5,
+              mx: 0.75,
               minHeight: 40,
               justifyContent: 'center',
               px: 1,
-              bgcolor: isActive ? SIDEBAR.bgActive : 'transparent',
-              color: isActive ? SIDEBAR.accent : SIDEBAR.textMuted,
-              border: isActive ? `1px solid ${SIDEBAR.borderStrong}` : '1px solid transparent',
-              borderLeft: isActive ? `3px solid ${SIDEBAR.accent}` : '3px solid transparent',
+              background: isActive ? SIDEBAR.iconBgActive : 'rgba(255, 255, 255, 0.03)',
+              color: isActive ? '#FFFFFF' : SIDEBAR.textMuted,
+              border: isActive ? '1px solid rgba(125, 211, 252, 0.5)' : '1px solid rgba(255, 255, 255, 0.05)',
               boxShadow: isActive ? SIDEBAR.accentGlow : 'none',
-              transition: 'background-color 0.15s ease, color 0.15s ease',
+              transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
               '&:hover': {
-                bgcolor: isActive ? SIDEBAR.bgActive : SIDEBAR.bgHover,
-                color: SIDEBAR.accent,
+                background: isActive ? SIDEBAR.iconBgActive : SIDEBAR.bgHover,
+                borderColor: 'rgba(56, 189, 248, 0.38)',
+                color: isActive ? '#FFFFFF' : SIDEBAR.accent,
+                transform: 'scale(1.04)',
               },
             }}
           >
@@ -622,7 +657,7 @@ export default function Sidebar({
     );
   };
 
-  const renderSectionHeader = (title, { collapsible = false, expanded = true, onToggle, hasActive = false } = {}) => {
+  const renderSectionHeader = (title, { collapsible = false, expanded = true, onToggle, hasActive = false, itemCount = 0 } = {}) => {
     const meta = SECTION_META[title] || { fn: 'overview', icon: DashboardIcon };
     const Icon = meta.icon;
     const isOpen = collapsible ? expanded : true;
@@ -634,61 +669,107 @@ export default function Sidebar({
         role={collapsible ? 'button' : undefined}
         aria-expanded={collapsible ? isOpen : undefined}
         sx={{
-          mx: 1.25,
-          mb: 0.3,
-          px: 1.5,
-          py: 0.85,
-          borderRadius: 0,
+          mx: 1.15,
+          mb: 0.4,
+          pl: 1.15,
+          pr: 1.15,
+          py: 0.78,
+          borderRadius: '11px',
           display: 'flex',
           alignItems: 'center',
-          gap: 1.5,
+          gap: 1.35,
           cursor: collapsible ? 'pointer' : 'default',
           userSelect: 'none',
-          bgcolor: hasActive
+          background: hasActive
             ? SIDEBAR.bgActive
             : rowActive && collapsible
-              ? 'rgba(45, 212, 191, 0.06)'
+              ? 'rgba(56, 189, 248, 0.08)'
               : 'transparent',
-          border: hasActive ? `1px solid ${SIDEBAR.borderStrong}` : '1px solid transparent',
-          borderLeft: hasActive ? `3.5px solid ${SIDEBAR.accent}` : '3.5px solid transparent',
-          transition: 'background-color 0.15s ease, color 0.15s ease',
+          border: hasActive
+            ? `1px solid ${SIDEBAR.borderStrong}`
+            : rowActive && collapsible
+              ? '1px solid rgba(56, 189, 248, 0.22)'
+              : '1px solid transparent',
+          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
           ...(collapsible && {
             '&:hover': {
-              bgcolor: SIDEBAR.bgHover,
-              '& .sidebar-group-icon': { color: SIDEBAR.accent },
+              background: hasActive ? SIDEBAR.bgActive : SIDEBAR.bgHover,
+              borderColor: 'rgba(56, 189, 248, 0.24)',
+              '& .sidebar-group-icon-box': {
+                background: hasActive ? SIDEBAR.iconBgActive : SIDEBAR.iconBgHover,
+                color: hasActive ? '#FFFFFF' : SIDEBAR.accent,
+              },
               '& .sidebar-group-title': { color: '#FFFFFF' },
             },
           }),
         }}
       >
-        <Icon
-          className="sidebar-group-icon"
+        <Box
+          className="sidebar-group-icon-box"
           sx={{
-            fontSize: 19,
-            color: rowActive ? SIDEBAR.accent : SIDEBAR.textMuted,
+            width: 28,
+            height: 28,
+            borderRadius: '8px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             flexShrink: 0,
-            transition: 'color 0.15s ease',
+            background: hasActive ? SIDEBAR.iconBgActive : SIDEBAR.iconBg,
+            border: hasActive
+              ? '1px solid rgba(125, 211, 252, 0.45)'
+              : '1px solid rgba(255, 255, 255, 0.06)',
+            color: hasActive ? '#FFFFFF' : rowActive ? SIDEBAR.accent : SIDEBAR.textMuted,
+            transition: 'all 0.2s ease',
           }}
-        />
+        >
+          <Icon sx={{ fontSize: 17 }} />
+        </Box>
 
         <Typography
           className="sidebar-group-title"
           sx={{
             flex: 1,
-            fontSize: '0.855rem',
+            fontSize: '0.845rem',
             fontWeight: rowActive ? 700 : 500,
             color: rowActive ? '#FFFFFF' : SIDEBAR.text,
             lineHeight: 1.35,
             transition: 'color 0.15s ease',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
           }}
         >
           {title}
         </Typography>
 
+        {collapsible && itemCount > 0 && (
+          <Box
+            component="span"
+            sx={{
+              px: 0.75,
+              py: 0.1,
+              borderRadius: '999px',
+              fontSize: '0.67rem',
+              fontWeight: 700,
+              bgcolor: rowActive ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255, 255, 255, 0.06)',
+              color: rowActive ? '#BAE6FD' : SIDEBAR.textMuted,
+              lineHeight: 1.4,
+            }}
+          >
+            {itemCount}
+          </Box>
+        )}
+
         {collapsible && (
-          isOpen
-            ? <ExpandLess sx={{ fontSize: 17, color: SIDEBAR.accent }} />
-            : <ChevronRightIcon sx={{ fontSize: 17, color: SIDEBAR.textMuted }} />
+          <ChevronRightIcon
+            sx={{
+              fontSize: 17,
+              color: rowActive ? SIDEBAR.accent : SIDEBAR.textMuted,
+              transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
+              transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.15s ease',
+              flexShrink: 0,
+            }}
+          />
         )}
       </Box>
     );
@@ -720,7 +801,7 @@ export default function Sidebar({
         })}
 
         <Collapse in={isExpanded} timeout={180}>
-          <Box sx={{ ml: 2.25, mr: 0.75, mb: 0.5, pl: 0.75, borderLeft: '1px solid rgba(45, 212, 191, 0.2)' }}>
+          <Box sx={{ ml: 2.35, mr: 0.75, mb: 0.65, pl: 0.85, borderLeft: '1.5px solid rgba(56, 189, 248, 0.22)' }}>
             {items.map((item) => renderNavLink(item, { indent: true }))}
           </Box>
         </Collapse>
@@ -836,21 +917,23 @@ export default function Sidebar({
               size="small"
               sx={{
                 bgcolor: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                color: '#A9BFC9',
-                width: 28,
-                height: 28,
-                borderRadius: 0,
+                border: '1px solid rgba(56, 189, 248, 0.22)',
+                color: '#BAE6FD',
+                width: 30,
+                height: 30,
+                borderRadius: '9px',
                 zIndex: 20,
                 flexShrink: 0,
+                transition: 'all 0.2s ease',
                 '&:hover': {
-                  bgcolor: 'rgba(45, 212, 191, 0.18)',
-                  borderColor: 'rgba(45, 212, 191, 0.45)',
-                  color: '#2DD4BF',
+                  bgcolor: 'rgba(56, 189, 248, 0.22)',
+                  borderColor: 'rgba(56, 189, 248, 0.55)',
+                  color: '#FFFFFF',
+                  transform: 'scale(1.05)',
                 },
               }}
             >
-              {isCollapsed ? <ChevronRightIcon sx={{ fontSize: 16 }} /> : <ChevronLeftIcon sx={{ fontSize: 16 }} />}
+              {isCollapsed ? <ChevronRightIcon sx={{ fontSize: 17 }} /> : <ChevronLeftIcon sx={{ fontSize: 17 }} />}
             </IconButton>
           </Box>
         )}
@@ -921,11 +1004,13 @@ export default function Sidebar({
             <IconButton
               onClick={() => setSidebarOpen(false)}
               sx={{
-                color: '#A9BFC9',
+                color: '#BAE6FD',
                 bgcolor: 'rgba(255,255,255,0.08)',
-                width: 28,
-                height: 28,
-                '&:hover': { color: '#2DD4BF', bgcolor: 'rgba(45,212,191,0.16)' },
+                border: '1px solid rgba(56, 189, 248, 0.22)',
+                borderRadius: '9px',
+                width: 30,
+                height: 30,
+                '&:hover': { color: '#FFFFFF', bgcolor: 'rgba(56, 189, 248, 0.22)', borderColor: 'rgba(56, 189, 248, 0.5)' },
               }}
             >
               <CloseIcon sx={{ fontSize: 17 }} />
@@ -1007,10 +1092,10 @@ export default function Sidebar({
           px: isCollapsed ? 0.5 : 0,
           scrollBehavior: 'smooth',
           scrollbarWidth: 'thin',
-          scrollbarColor: 'rgba(45, 212, 191, 0.28) #092431',
+          scrollbarColor: 'rgba(56, 189, 248, 0.28) #061830',
           '&::-webkit-scrollbar': { width: '5px' },
-          '&::-webkit-scrollbar-track': { background: '#092431' },
-          '&::-webkit-scrollbar-thumb': { background: 'rgba(45, 212, 191, 0.26)' },
+          '&::-webkit-scrollbar-track': { background: '#061830' },
+          '&::-webkit-scrollbar-thumb': { background: 'rgba(56, 189, 248, 0.28)', borderRadius: '999px' },
         }}
       >
         <List disablePadding>
@@ -1087,16 +1172,18 @@ export default function Sidebar({
                 alignItems: 'center',
                 gap: 1.25,
                 p: 1.15,
-                borderRadius: '10px',
-                bgcolor: SIDEBAR.bgCard,
+                borderRadius: '12px',
+                background: SIDEBAR.bgCard,
                 border: `1px solid ${SIDEBAR.borderStrong}`,
+                boxShadow: '0 4px 12px rgba(4, 18, 38, 0.25)',
               }}
             >
               <Box
                 sx={{
+                  position: 'relative',
                   width: 36,
                   height: 36,
-                  borderRadius: '8px',
+                  borderRadius: '10px',
                   flexShrink: 0,
                   background: SIDEBAR.avatarGradient,
                   color: '#FFFFFF',
@@ -1106,9 +1193,23 @@ export default function Sidebar({
                   fontSize: '0.95rem',
                   fontWeight: 800,
                   userSelect: 'none',
+                  boxShadow: '0 2px 10px rgba(14, 165, 233, 0.4)',
                 }}
               >
                 {userInitial}
+                <Box
+                  component="span"
+                  sx={{
+                    position: 'absolute',
+                    bottom: -2,
+                    right: -2,
+                    width: 10,
+                    height: 10,
+                    borderRadius: '50%',
+                    bgcolor: '#22C55E',
+                    border: '2px solid #061830',
+                  }}
+                />
               </Box>
               <Box sx={{ minWidth: 0, flex: 1 }}>
                 <Typography
@@ -1164,9 +1265,10 @@ export default function Sidebar({
           <Tooltip title={`${userDisplayName} (${userCode} · ${userHandle})`} placement="right" arrow>
             <Box
               sx={{
-                width: 36,
-                height: 36,
-                bgcolor: SIDEBAR.accentCyan,
+                width: 38,
+                height: 38,
+                borderRadius: '10px',
+                background: SIDEBAR.avatarGradient,
                 color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
@@ -1174,7 +1276,8 @@ export default function Sidebar({
                 fontSize: '0.92rem',
                 fontWeight: 800,
                 cursor: 'default',
-                border: '1px solid rgba(45, 212, 191, 0.45)',
+                border: '1px solid rgba(125, 211, 252, 0.45)',
+                boxShadow: '0 2px 10px rgba(14, 165, 233, 0.35)',
               }}
             >
               {userInitial}
