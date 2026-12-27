@@ -37,7 +37,11 @@ import {
   ArrowDownLeft,
   ChevronDown,
   ShieldCheck,
-  Layers
+  Layers,
+  Droplets,
+  Factory,
+  FlaskConical,
+  FileText
 } from 'lucide-react';
 import DashboardLayout from '../components/dashboard-layout';
 import { hasDayEndProfitSummaryAccess } from '@/lib/staff-access';
@@ -62,6 +66,25 @@ const formatCurrency = (val) => {
   return num.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 
+const formatQty = (val) => {
+  const num = n(val);
+  return num.toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 3 });
+};
+
+const formatTimePK = (val) => {
+  if (!val) return '-';
+  try {
+    return new Date(val).toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Asia/Karachi',
+    });
+  } catch {
+    return '-';
+  }
+};
+
 const formatDate = (dateStr) => {
   if (!dateStr) return '-';
   const [year, month, day] = dateStr.split('-').map(Number);
@@ -75,10 +98,12 @@ export default function DayEndPage() {
   const [transactions, setTransactions] = useState(null);
   const [accountBalances, setAccountBalances] = useState(null);
   const [summary, setSummary] = useState(null);
+  const [productionSummary, setProductionSummary] = useState(null);
   const [last7DaysTrend, setLast7DaysTrend] = useState([]);
   const [topSellingItems, setTopSellingItems] = useState([]);
   const [stockSummary, setStockSummary] = useState(null);
   const [closeReadiness, setCloseReadiness] = useState(null);
+  const [detailTab, setDetailTab] = useState('all');
   
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -141,7 +166,7 @@ export default function DayEndPage() {
   const applyDenominations = () => {
     setClosingCash(totalDenominationAmount.toString());
     // Also mark Cash Count checklist task as completed
-    setChecklist(prev => prev.map(item => item.id === 7 ? { ...item, status: 'Completed' } : item));
+    setChecklist(prev => prev.map(item => item.id === 8 ? { ...item, status: 'Completed' } : item));
     setShowDenominations(false);
   };
 
@@ -166,6 +191,7 @@ export default function DayEndPage() {
         setTransactions(data.transactions);
         setAccountBalances(data.accountBalances);
         setSummary(data.summary);
+        setProductionSummary(data.productionSummary || null);
         setLast7DaysTrend(data.last7DaysTrend || []);
         setTopSellingItems(data.topSellingItems || []);
         setStockSummary(data.stockSummary || null);
@@ -427,6 +453,15 @@ export default function DayEndPage() {
               Today
             </button>
 
+            <button
+              onClick={() => window.print()}
+              className="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors flex items-center gap-1.5 no-print"
+              title="Print Day-End Report"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>Print Report</span>
+            </button>
+
             {/* Status Badge */}
             <div className={`px-3.5 py-1.5  text-xs font-bold flex items-center space-x-1.5 border ${
               isClosed
@@ -502,78 +537,94 @@ export default function DayEndPage() {
         )}
 
         {/* ---------------------------------------------------- */}
-        {/* ROW 1: 5 METRIC CARDS */}
+        {/* ROW 1: 6 METRIC CARDS (H2O ENJOY WATER) */}
         {/* ---------------------------------------------------- */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
           
           {/* Card 1: Total Sales */}
-          <div className="bg-white p-4 border border-slate-200/80 shadow-xs flex items-center space-x-4">
-            <div className="w-12 h-12 bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-none shadow-blue-500/20">
-              <ShoppingCart className="w-6 h-6" />
+          <div className="bg-white p-4 border border-slate-200/80 shadow-xs flex items-center space-x-3.5">
+            <div className="w-11 h-11 bg-blue-600 text-white flex items-center justify-center shrink-0">
+              <ShoppingCart className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-slate-500">Total Sales</p>
-              <h3 className="text-lg font-black text-slate-900 mt-0.5">
+              <h3 className="text-base font-black text-slate-900 mt-0.5 truncate">
                 Rs. {formatCurrency(summary?.totalSales)}
               </h3>
               <p className="text-[11px] text-slate-400 font-medium">Invoices: {summary?.invoicesCount || transactions?.sales?.length || 0}</p>
             </div>
           </div>
 
-          {/* Card 2: Total Receipts */}
-          <div className="bg-white p-4 border border-slate-200/80 shadow-xs flex items-center space-x-4">
-            <div className="w-12 h-12 bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-none shadow-emerald-500/20">
-              <TrendingUp className="w-6 h-6" />
+          {/* Card 2: Bottles / Products Manufactured Today */}
+          <div className="bg-white p-4 border border-cyan-200/90 shadow-xs flex items-center space-x-3.5 bg-gradient-to-br from-cyan-50/40 to-white">
+            <div className="w-11 h-11 bg-cyan-600 text-white flex items-center justify-center shrink-0">
+              <Droplets className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-cyan-800">Manufactured Today</p>
+              <h3 className="text-base font-black text-slate-900 mt-0.5 truncate">
+                {formatQty(productionSummary?.totalUnitsProduced || 0)} Units
+              </h3>
+              <p className="text-[11px] text-cyan-700 font-semibold truncate">
+                {productionSummary?.totalBatches || 0} batches · {productionSummary?.totalProductsManufactured || 0} products
+              </p>
+            </div>
+          </div>
+
+          {/* Card 3: Total Receipts */}
+          <div className="bg-white p-4 border border-slate-200/80 shadow-xs flex items-center space-x-3.5">
+            <div className="w-11 h-11 bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <TrendingUp className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-slate-500">Cash + Bank In</p>
-              <h3 className="text-lg font-black text-slate-900 mt-0.5">
+              <h3 className="text-base font-black text-slate-900 mt-0.5 truncate">
                 Rs. {formatCurrency(summary?.totalReceipts)}
               </h3>
               <p className="text-[11px] text-slate-400 font-medium">Ledger lines: {summary?.receiptsCount || 0}</p>
             </div>
           </div>
 
-          {/* Card 3: Total Purchases */}
-          <div className="bg-white p-4 border border-slate-200/80 shadow-xs flex items-center space-x-4">
-            <div className="w-12 h-12 bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-none shadow-amber-500/20">
-              <ShoppingBag className="w-6 h-6" />
+          {/* Card 4: Raw Material Purchases */}
+          <div className="bg-white p-4 border border-slate-200/80 shadow-xs flex items-center space-x-3.5">
+            <div className="w-11 h-11 bg-amber-500 text-white flex items-center justify-center shrink-0">
+              <ShoppingBag className="w-5 h-5" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-slate-500">Total Purchases</p>
-              <h3 className="text-lg font-black text-slate-900 mt-0.5">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-500">RM Purchases</p>
+              <h3 className="text-base font-black text-slate-900 mt-0.5 truncate">
                 Rs. {formatCurrency(summary?.totalPurchases)}
               </h3>
               <p className="text-[11px] text-slate-400 font-medium">Bills: {summary?.billsCount || transactions?.purchases?.length || 0}</p>
             </div>
           </div>
 
-          {/* Card 4: Total Payments */}
-          <div className="bg-white p-4 border border-slate-200/80 shadow-xs flex items-center space-x-4">
-            <div className="w-12 h-12 bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-none shadow-purple-500/20">
-              <CreditCard className="w-6 h-6" />
+          {/* Card 5: Total Payments */}
+          <div className="bg-white p-4 border border-slate-200/80 shadow-xs flex items-center space-x-3.5">
+            <div className="w-11 h-11 bg-purple-600 text-white flex items-center justify-center shrink-0">
+              <CreditCard className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-slate-500">Cash + Bank Out</p>
-              <h3 className="text-lg font-black text-slate-900 mt-0.5">
+              <h3 className="text-base font-black text-slate-900 mt-0.5 truncate">
                 Rs. {formatCurrency(summary?.totalPayments)}
               </h3>
               <p className="text-[11px] text-slate-400 font-medium">Ledger lines: {summary?.paymentsCount || 0}</p>
             </div>
           </div>
 
-          {/* Card 5: Closing Balance */}
-          <div className="bg-white p-4 border border-slate-200/80 shadow-xs flex items-center space-x-4">
-            <div className="w-12 h-12 bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-none shadow-teal-500/20">
-              <Scale className="w-6 h-6" />
+          {/* Card 6: Closing Balance */}
+          <div className="bg-white p-4 border border-slate-200/80 shadow-xs flex items-center space-x-3.5">
+            <div className="w-11 h-11 bg-teal-600 text-white flex items-center justify-center shrink-0">
+              <Scale className="w-5 h-5" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-slate-500">Closing Balance</p>
-              <h3 className="text-lg font-black text-slate-900 mt-0.5">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-500">Closing Cash</p>
+              <h3 className="text-base font-black text-slate-900 mt-0.5 truncate">
                 Rs. {formatCurrency(effectiveExpectedCash)}
               </h3>
-              <p className="text-[11px] text-slate-400 font-medium">
-                Cash in hand · matches Cash Report ledger
+              <p className="text-[11px] text-slate-400 font-medium truncate">
+                Cash Report ledger
               </p>
             </div>
           </div>
@@ -692,6 +743,239 @@ export default function DayEndPage() {
         </div>
 
         {/* ---------------------------------------------------- */}
+        {/* ROW 2.5: H2O DAILY MANUFACTURING & RAW MATERIAL USAGE */}
+        {/* ---------------------------------------------------- */}
+        <div className="bg-white p-5 border border-cyan-200/90 shadow-xs space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <Factory className="w-5 h-5 text-cyan-600" />
+                Daily Production &amp; Raw Material Consumption
+                <span className="text-xs font-semibold text-cyan-700 bg-cyan-50 border border-cyan-200 px-2 py-0.5">
+                  {formatDate(selectedDate)}
+                </span>
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Filled water bottles manufactured today and exact raw materials deducted from stock
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <div className="bg-cyan-50 border border-cyan-200 px-3 py-1.5 font-bold text-cyan-900">
+                Products Filled: <span className="text-cyan-700 font-black">{productionSummary?.totalProductsManufactured || 0}</span>
+              </div>
+              <div className="bg-blue-50 border border-blue-200 px-3 py-1.5 font-bold text-blue-900">
+                Total Units Filled: <span className="text-blue-700 font-black">{formatQty(productionSummary?.totalUnitsProduced || 0)}</span>
+              </div>
+              <div className="bg-indigo-50 border border-indigo-200 px-3 py-1.5 font-bold text-indigo-900">
+                Batches: <span className="text-indigo-700 font-black">{productionSummary?.totalBatches || 0}</span>
+              </div>
+              <div className="bg-amber-50 border border-amber-200 px-3 py-1.5 font-bold text-amber-900">
+                RM Cost Used: <span className="text-amber-700 font-black">Rs. {formatCurrency(productionSummary?.totalProductionCost || 0)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            {/* Table 1: Manufactured Products (Filled Bottles) */}
+            <div className="border border-slate-200/80 bg-slate-50/40">
+              <div className="px-4 py-2.5 bg-cyan-50/80 border-b border-cyan-200/70 flex items-center justify-between">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-cyan-900 flex items-center gap-1.5">
+                  <Droplets className="w-4 h-4 text-cyan-600" />
+                  Products Manufactured Today (Filled Bottles)
+                </h3>
+                <span className="text-[11px] font-bold text-cyan-800">
+                  {formatQty(productionSummary?.totalUnitsProduced || 0)} total units
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-white text-slate-500 font-bold border-b border-slate-200">
+                      <th className="py-2.5 px-3">Product</th>
+                      <th className="py-2.5 px-2 text-center">Batches</th>
+                      <th className="py-2.5 px-2 text-right">Qty Filled</th>
+                      <th className="py-2.5 px-2 text-right">RM Cost</th>
+                      <th className="py-2.5 px-3 text-right">Closing Stock</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70 bg-white">
+                    {(productionSummary?.productsManufactured || []).map((prod) => (
+                      <tr key={prod.pro_id} className="hover:bg-cyan-50/30">
+                        <td className="py-2.5 px-3">
+                          <div className="font-bold text-slate-900">{prod.pro_title}</div>
+                          {prod.materialsUsed?.length > 0 && (
+                            <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">
+                              Used:{' '}
+                              {prod.materialsUsed
+                                .map((m) => `${m.name} (${formatQty(m.qtyUsed)} ${m.unit})`)
+                                .join(' · ')}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-2 text-center font-semibold text-slate-700">{prod.batchesCount}</td>
+                        <td className="py-2.5 px-2 text-right font-black text-cyan-700 whitespace-nowrap">
+                          {formatQty(prod.totalQty)} <span className="text-[10px] font-semibold text-slate-500">{prod.pro_unit}</span>
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-bold text-slate-800 whitespace-nowrap">
+                          Rs. {formatCurrency(prod.totalCost)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">
+                          {formatQty(prod.currentStock)} <span className="text-[10px] font-semibold text-slate-400">{prod.pro_unit}</span>
+                        </td>
+                      </tr>
+                    ))}
+                    {(!productionSummary?.productsManufactured || productionSummary.productsManufactured.length === 0) && (
+                      <tr>
+                        <td colSpan={5} className="py-6 text-center text-xs text-slate-400">
+                          No bottles or finished products manufactured on {formatDate(selectedDate)}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                  {productionSummary?.productsManufactured?.length > 0 && (
+                    <tfoot>
+                      <tr className="bg-cyan-50/60 border-t-2 border-cyan-200 font-black text-slate-900">
+                        <td className="py-2 px-3">Total ({productionSummary.totalProductsManufactured} products)</td>
+                        <td className="py-2 px-2 text-center">{productionSummary.totalBatches}</td>
+                        <td className="py-2 px-2 text-right text-cyan-800">{formatQty(productionSummary.totalUnitsProduced)}</td>
+                        <td className="py-2 px-2 text-right">Rs. {formatCurrency(productionSummary.totalProductionCost)}</td>
+                        <td className="py-2 px-3 text-right">—</td>
+                      </tr>
+                    </tfoot>
+                  )}
+                </table>
+              </div>
+            </div>
+
+            {/* Table 2: Raw Materials Used Today */}
+            <div className="border border-slate-200/80 bg-slate-50/40">
+              <div className="px-4 py-2.5 bg-amber-50/80 border-b border-amber-200/70 flex items-center justify-between">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                  <FlaskConical className="w-4 h-4 text-amber-600" />
+                  Raw Materials Used Today
+                </h3>
+                <span className="text-[11px] font-bold text-amber-800">
+                  {productionSummary?.totalRawMaterialKindsUsed || 0} materials consumed
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-white text-slate-500 font-bold border-b border-slate-200">
+                      <th className="py-2.5 px-3">Raw Material</th>
+                      <th className="py-2.5 px-2 text-right">Qty Used</th>
+                      <th className="py-2.5 px-2 text-right">Unit Cost</th>
+                      <th className="py-2.5 px-2 text-right">Total Cost</th>
+                      <th className="py-2.5 px-3 text-right">Remaining Stock</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70 bg-white">
+                    {(productionSummary?.rawMaterialsUsed || []).map((rm) => (
+                      <tr key={rm.raw_material_id} className="hover:bg-amber-50/30">
+                        <td className="py-2.5 px-3">
+                          <div className="font-bold text-slate-900">{rm.name}</div>
+                          {rm.usedInProducts?.length > 0 && (
+                            <div className="text-[10px] text-slate-500 mt-0.5">
+                              For: {rm.usedInProducts.join(', ')}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-black text-amber-700 whitespace-nowrap">
+                          {formatQty(rm.totalQtyUsed)} <span className="text-[10px] font-semibold text-slate-500">{rm.unit}</span>
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-semibold text-slate-600 whitespace-nowrap">
+                          Rs. {formatCurrency(rm.unitCost)}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-bold text-slate-900 whitespace-nowrap">
+                          Rs. {formatCurrency(rm.totalCost)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                          <span className={`font-bold ${rm.isLowStock ? 'text-rose-600' : 'text-emerald-700'}`}>
+                            {formatQty(rm.currentStock)} {rm.unit}
+                          </span>
+                          {rm.isLowStock && (
+                            <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 bg-rose-50 text-rose-700 border border-rose-200">
+                              Low
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                    {(!productionSummary?.rawMaterialsUsed || productionSummary.rawMaterialsUsed.length === 0) && (
+                      <tr>
+                        <td colSpan={5} className="py-6 text-center text-xs text-slate-400">
+                          No raw materials consumed in production on {formatDate(selectedDate)}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                  {productionSummary?.rawMaterialsUsed?.length > 0 && (
+                    <tfoot>
+                      <tr className="bg-amber-50/60 border-t-2 border-amber-200 font-black text-slate-900">
+                        <td className="py-2 px-3">Total ({productionSummary.totalRawMaterialKindsUsed} raw materials)</td>
+                        <td className="py-2 px-2 text-right">—</td>
+                        <td className="py-2 px-2 text-right">—</td>
+                        <td className="py-2 px-2 text-right text-amber-900">Rs. {formatCurrency(productionSummary.totalProductionCost)}</td>
+                        <td className="py-2 px-3 text-right">—</td>
+                      </tr>
+                    </tfoot>
+                  )}
+                </table>
+              </div>
+            </div>
+          </div>
+
+          {/* Batch-by-Batch Production Log */}
+          {productionSummary?.batches?.length > 0 && (
+            <div className="border border-slate-200/80">
+              <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  Production Batches Log ({productionSummary.batches.length})
+                </h3>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-white text-slate-500 font-bold border-b border-slate-200">
+                      <th className="py-2 px-3">Batch #</th>
+                      <th className="py-2 px-2">Time</th>
+                      <th className="py-2 px-2">Product Manufactured</th>
+                      <th className="py-2 px-2 text-right">Qty Filled</th>
+                      <th className="py-2 px-2">Raw Materials Consumed</th>
+                      <th className="py-2 px-2 text-right">Batch Cost</th>
+                      <th className="py-2 px-3">By</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 bg-white">
+                    {productionSummary.batches.map((b) => (
+                      <tr key={b.production_id} className="hover:bg-slate-50/70">
+                        <td className="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">{b.batch_no}</td>
+                        <td className="py-2 px-2 text-slate-500 whitespace-nowrap">{formatTimePK(b.production_date)}</td>
+                        <td className="py-2 px-2 font-bold text-slate-900">{b.pro_title}</td>
+                        <td className="py-2 px-2 text-right font-black text-cyan-700 whitespace-nowrap">
+                          {formatQty(b.quantity_produced)} {b.pro_unit}
+                        </td>
+                        <td className="py-2 px-2 text-[11px] text-slate-600">
+                          {b.consumptions?.length > 0
+                            ? b.consumptions.map((c) => `${c.name}: ${formatQty(c.qty_used)} ${c.unit}`).join(', ')
+                            : '—'}
+                          {b.notes ? <div className="text-[10px] text-slate-400 italic mt-0.5">Note: {b.notes}</div> : null}
+                        </td>
+                        <td className="py-2 px-2 text-right font-bold text-slate-800 whitespace-nowrap">
+                          Rs. {formatCurrency(b.total_raw_material_cost)}
+                        </td>
+                        <td className="py-2 px-3 text-slate-600 whitespace-nowrap">{b.created_by}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* ---------------------------------------------------- */}
         {/* ROW 3: CHECKLIST & STOCK SUMMARY vs BANK SUMMARY & ACTION */}
         {/* ---------------------------------------------------- */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -758,35 +1042,51 @@ export default function DayEndPage() {
 
             {/* Stock Summary Card */}
             <div className="bg-white p-5 border border-slate-200/80 shadow-xs space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Package className="w-5 h-5 text-indigo-600" />
-                  Stock Summary <span className="text-xs font-semibold text-slate-400">(Main Warehouse)</span>
+                  Inventory &amp; Stock Summary <span className="text-xs font-semibold text-slate-400">(Finished Bottles + Raw Materials)</span>
                 </h2>
+                <div className="flex items-center gap-2 text-[11px] font-bold">
+                  {(stockSummary?.lowStockProductsCount || 0) > 0 && (
+                    <span className="px-2 py-0.5 bg-rose-50 text-rose-700 border border-rose-200">
+                      Low Bottle Stock: {stockSummary.lowStockProductsCount}
+                    </span>
+                  )}
+                  {(stockSummary?.lowStockRawMaterialsCount || 0) > 0 && (
+                    <span className="px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200">
+                      Low Raw Materials: {stockSummary.lowStockRawMaterialsCount}
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-center">
                 <div className="bg-slate-50 p-3 border border-slate-100">
-                  <p className="text-xs font-semibold text-slate-500">Opening Stock Value</p>
-                  <p className="text-sm font-black text-slate-900 mt-1">Rs. {formatCurrency(stockSummary?.openingStockValue)}</p>
+                  <p className="text-[11px] font-semibold text-slate-500">Finished Bottles Stock</p>
+                  <p className="text-sm font-black text-slate-900 mt-1">Rs. {formatCurrency(stockSummary?.closingStockValue)}</p>
+                </div>
+                <div className="bg-amber-50/70 p-3 border border-amber-200/60">
+                  <p className="text-[11px] font-semibold text-amber-900">Raw Materials Stock</p>
+                  <p className="text-sm font-black text-amber-800 mt-1">Rs. {formatCurrency(stockSummary?.rawMaterialStockValue)}</p>
                 </div>
                 <div className="bg-slate-50 p-3 border border-slate-100">
-                  <p className="text-xs font-semibold text-slate-500">Inward Value (Purchases)</p>
+                  <p className="text-[11px] font-semibold text-slate-500">Inward (RM Purchases)</p>
                   <p className="text-sm font-black text-slate-900 mt-1">Rs. {formatCurrency(stockSummary?.inwardValue)}</p>
                 </div>
                 <div className="bg-slate-50 p-3 border border-slate-100">
-                  <p className="text-xs font-semibold text-slate-500">Outward Value (Sales)</p>
+                  <p className="text-[11px] font-semibold text-slate-500">Outward (Sales COGS)</p>
                   <p className="text-sm font-black text-slate-900 mt-1">Rs. {formatCurrency(stockSummary?.outwardValue)}</p>
                 </div>
-                <div className="bg-indigo-50/80 p-3 border border-indigo-200/60">
-                  <p className="text-xs font-semibold text-indigo-900">Closing Stock Value</p>
-                  <p className="text-sm font-black text-indigo-700 mt-1">Rs. {formatCurrency(stockSummary?.closingStockValue)}</p>
+                <div className="bg-indigo-50/80 p-3 border border-indigo-200/60 col-span-2 sm:col-span-1">
+                  <p className="text-[11px] font-semibold text-indigo-900">Total Inventory Value</p>
+                  <p className="text-sm font-black text-indigo-700 mt-1">Rs. {formatCurrency(stockSummary?.totalInventoryValue ?? stockSummary?.closingStockValue)}</p>
                 </div>
               </div>
 
               <div className="bg-blue-50/70 border border-blue-200/60 p-3 text-xs text-blue-800 flex items-center gap-2">
                 <Info className="w-4 h-4 text-blue-600 shrink-0" />
-                <span>Note: {stockSummary?.method || 'Current quantity × current product cost'}.</span>
+                <span>Note: {stockSummary?.method || 'Finished bottles (qty × cost) + Raw materials (qty × cost)'}.</span>
               </div>
             </div>
 
@@ -1093,6 +1393,261 @@ export default function DayEndPage() {
 
           </div>
 
+        </div>
+
+        {/* ---------------------------------------------------- */}
+        {/* ROW 5: COMPLETE DAILY TRANSACTION DETAILS */}
+        {/* ---------------------------------------------------- */}
+        <div className="bg-white p-5 border border-slate-200/80 shadow-xs space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <FileText className="w-5 h-5 text-slate-700" />
+                Complete Daily Transaction Details
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Detailed breakdown of all sales invoices, raw material purchases, expenses, and returns on {formatDate(selectedDate)}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 no-print">
+              {[
+                { key: 'all', label: 'All Details' },
+                { key: 'sales', label: `Sales (${transactions?.sales?.length || 0})` },
+                { key: 'purchases', label: `Purchases (${transactions?.purchases?.length || 0})` },
+                { key: 'expenses', label: `Expenses (${transactions?.expenses?.length || 0})` },
+                { key: 'returns', label: `Returns (${(transactions?.saleReturns?.length || 0) + (transactions?.purchaseReturns?.length || 0)})` },
+              ].map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => setDetailTab(t.key)}
+                  className={`px-3 py-1.5 text-xs font-bold border transition-colors ${
+                    detailTab === t.key
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 1. Sales Invoices Detail */}
+          {(detailTab === 'all' || detailTab === 'sales') && (
+            <div className="border border-slate-200/80">
+              <div className="px-4 py-2 bg-blue-50/70 border-b border-blue-200/60 flex items-center justify-between">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-blue-900">
+                  Sales Invoices ({transactions?.sales?.length || 0})
+                </h3>
+                <span className="text-xs font-black text-blue-800">
+                  Total: Rs. {formatCurrency(summary?.totalSales)} (Cash: {formatCurrency(summary?.cashSales)} · Bank: {formatCurrency(summary?.bankSales)} · Credit: {formatCurrency(summary?.creditSales)})
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                      <th className="py-2 px-3">Invoice #</th>
+                      <th className="py-2 px-2">Time</th>
+                      <th className="py-2 px-2">Customer</th>
+                      <th className="py-2 px-2">Bottles / Items Sold</th>
+                      <th className="py-2 px-2 text-right">Cash</th>
+                      <th className="py-2 px-2 text-right">Bank</th>
+                      <th className="py-2 px-3 text-right">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {(transactions?.sales || []).map((s) => (
+                      <tr key={s.sale_id} className="hover:bg-slate-50/70">
+                        <td className="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">#{s.bill_number || s.sale_id}</td>
+                        <td className="py-2 px-2 text-slate-500 whitespace-nowrap">{formatTimePK(s.created_at)}</td>
+                        <td className="py-2 px-2 font-semibold text-slate-900">{s.customer?.cus_name || 'Walk-in Customer'}</td>
+                        <td className="py-2 px-2 text-[11px] text-slate-600">
+                          {(s.sale_details || []).map((d) => `${d.product?.pro_title || 'Item'} × ${formatQty(d.qnty)}`).join(', ') || '—'}
+                        </td>
+                        <td className="py-2 px-2 text-right text-emerald-700 font-semibold whitespace-nowrap">Rs. {formatCurrency(s.cash_payment)}</td>
+                        <td className="py-2 px-2 text-right text-indigo-700 font-semibold whitespace-nowrap">Rs. {formatCurrency(s.bank_payment)}</td>
+                        <td className="py-2 px-3 text-right font-black text-slate-900 whitespace-nowrap">Rs. {formatCurrency(s.total_amount)}</td>
+                      </tr>
+                    ))}
+                    {(!transactions?.sales || transactions.sales.length === 0) && (
+                      <tr>
+                        <td colSpan={7} className="py-4 text-center text-xs text-slate-400">No sales invoices on this date</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* 2. Raw Material Purchases Detail */}
+          {(detailTab === 'all' || detailTab === 'purchases') && (
+            <div className="border border-slate-200/80">
+              <div className="px-4 py-2 bg-amber-50/70 border-b border-amber-200/60 flex items-center justify-between">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-900">
+                  Raw Material Purchases ({transactions?.purchases?.length || 0})
+                </h3>
+                <span className="text-xs font-black text-amber-900">
+                  Total: Rs. {formatCurrency(summary?.totalPurchases)}
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                      <th className="py-2 px-3">Bill #</th>
+                      <th className="py-2 px-2">Time</th>
+                      <th className="py-2 px-2">Supplier</th>
+                      <th className="py-2 px-2">Raw Materials Purchased</th>
+                      <th className="py-2 px-2 text-right">Paid</th>
+                      <th className="py-2 px-3 text-right">Net Total</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {(transactions?.purchases || []).map((p) => (
+                      <tr key={p.pur_id} className="hover:bg-slate-50/70">
+                        <td className="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">#{p.invoice_number || p.pur_id}</td>
+                        <td className="py-2 px-2 text-slate-500 whitespace-nowrap">{formatTimePK(p.created_at)}</td>
+                        <td className="py-2 px-2 font-semibold text-slate-900">{p.customer?.cus_name || 'Supplier'}</td>
+                        <td className="py-2 px-2 text-[11px] text-slate-600">
+                          {(p.purchase_details || [])
+                            .map((d) => {
+                              const name = d.raw_material?.name || d.product?.pro_title || 'Item';
+                              const unit = d.raw_material?.unit || d.product?.pro_unit || '';
+                              return `${name} × ${formatQty(d.qnty)}${unit ? ` ${unit}` : ''}`;
+                            })
+                            .join(', ') || '—'}
+                        </td>
+                        <td className="py-2 px-2 text-right text-emerald-700 font-semibold whitespace-nowrap">Rs. {formatCurrency(p.payment)}</td>
+                        <td className="py-2 px-3 text-right font-black text-slate-900 whitespace-nowrap">Rs. {formatCurrency(p.net_total || p.total_amount)}</td>
+                      </tr>
+                    ))}
+                    {(!transactions?.purchases || transactions.purchases.length === 0) && (
+                      <tr>
+                        <td colSpan={6} className="py-4 text-center text-xs text-slate-400">No raw material purchases on this date</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* 3. Expenses & HR Salaries Detail */}
+          {(detailTab === 'all' || detailTab === 'expenses') && (
+            <div className="border border-slate-200/80">
+              <div className="px-4 py-2 bg-rose-50/70 border-b border-rose-200/60 flex items-center justify-between">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-rose-900">
+                  Expenses &amp; Salaries ({transactions?.expenses?.length || 0})
+                </h3>
+                <span className="text-xs font-black text-rose-800">
+                  Total: Rs. {formatCurrency(summary?.totalExpenses)}
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                      <th className="py-2 px-3">Title / Category</th>
+                      <th className="py-2 px-2">Details</th>
+                      <th className="py-2 px-2">Type</th>
+                      <th className="py-2 px-3 text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {(transactions?.expenses || []).map((e, idx) => (
+                      <tr key={e.exp_id || `hr-${idx}`} className="hover:bg-slate-50/70">
+                        <td className="py-2 px-3 font-bold text-slate-800">{e.expense_title?.title || e.exp_title || 'Expense'}</td>
+                        <td className="py-2 px-2 text-slate-600">{e.exp_detail || e.description || '—'}</td>
+                        <td className="py-2 px-2">
+                          <span className={`px-2 py-0.5 text-[10px] font-bold border ${e.is_employee_expense ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
+                            {e.is_employee_expense ? 'HR / Salary' : 'Operating'}
+                          </span>
+                        </td>
+                        <td className="py-2 px-3 text-right font-black text-rose-700 whitespace-nowrap">Rs. {formatCurrency(e.exp_amount)}</td>
+                      </tr>
+                    ))}
+                    {(!transactions?.expenses || transactions.expenses.length === 0) && (
+                      <tr>
+                        <td colSpan={4} className="py-4 text-center text-xs text-slate-400">No expenses recorded on this date</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* 4. Sale Returns & Purchase Returns */}
+          {(detailTab === 'all' || detailTab === 'returns') && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="border border-slate-200/80">
+                <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                    Sale Returns ({transactions?.saleReturns?.length || 0})
+                  </h3>
+                  <span className="text-xs font-black text-slate-800">Rs. {formatCurrency(summary?.totalSaleReturns)}</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="bg-white text-slate-500 font-bold border-b border-slate-200">
+                        <th className="py-2 px-3">Return #</th>
+                        <th className="py-2 px-2">Customer</th>
+                        <th className="py-2 px-3 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {(transactions?.saleReturns || []).map((r) => (
+                        <tr key={r.return_id}>
+                          <td className="py-2 px-3 font-bold">SR-{r.return_id}</td>
+                          <td className="py-2 px-2">{r.customer?.cus_name || 'Customer'}</td>
+                          <td className="py-2 px-3 text-right font-bold text-rose-700">Rs. {formatCurrency(r.total_amount)}</td>
+                        </tr>
+                      ))}
+                      {(!transactions?.saleReturns || transactions.saleReturns.length === 0) && (
+                        <tr><td colSpan={3} className="py-3 text-center text-slate-400">No sale returns</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="border border-slate-200/80">
+                <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                    Purchase Returns ({transactions?.purchaseReturns?.length || 0})
+                  </h3>
+                  <span className="text-xs font-black text-slate-800">Rs. {formatCurrency(summary?.totalPurchaseReturns)}</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="bg-white text-slate-500 font-bold border-b border-slate-200">
+                        <th className="py-2 px-3">Return #</th>
+                        <th className="py-2 px-2">Date</th>
+                        <th className="py-2 px-3 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {(transactions?.purchaseReturns || []).map((r) => (
+                        <tr key={r.id || r.return_id}>
+                          <td className="py-2 px-3 font-bold">PR-{r.id || r.return_id}</td>
+                          <td className="py-2 px-2">{formatTimePK(r.created_at)}</td>
+                          <td className="py-2 px-3 text-right font-bold text-emerald-700">Rs. {formatCurrency(r.total_return_amount)}</td>
+                        </tr>
+                      ))}
+                      {(!transactions?.purchaseReturns || transactions.purchaseReturns.length === 0) && (
+                        <tr><td colSpan={3} className="py-3 text-center text-slate-400">No purchase returns</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* ---------------------------------------------------- */}

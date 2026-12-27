@@ -159,6 +159,7 @@ export async function GET(request) {
         bankAccounts: snapshot.bankAccounts,
       },
       summary,
+      productionSummary: snapshot.productionSummary,
       last7DaysTrend: snapshot.last7DaysTrend,
       topSellingItems: snapshot.topSellingItems,
       stockSummary: snapshot.stockSummary,

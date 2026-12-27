@@ -139,6 +139,8 @@ export async function loadDayEndSnapshot(prisma, { dateStr, dayEndRecord, branch
     holdBillsCount,
     draftJournalsCount,
     products,
+    rawMaterials,
+    productionBatches,
     cashCategoryIds,
     bankCategoryIds,
     hrExpenseLines,
@@ -160,7 +162,7 @@ export async function loadDayEndSnapshot(prisma, { dateStr, dayEndRecord, branch
         customer: { select: { cus_name: true } },
         sale_details: {
           include: {
-            product: { select: { pro_title: true, pro_cost_price: true, pro_crate: true, pro_baser_price: true } },
+            product: { select: { pro_title: true, pro_unit: true, pro_cost_price: true, pro_crate: true, pro_baser_price: true } },
           },
         },
       },
@@ -168,7 +170,15 @@ export async function loadDayEndSnapshot(prisma, { dateStr, dayEndRecord, branch
     }),
     prisma.purchase.findMany({
       where: { created_at: range },
-      include: { customer: { select: { cus_name: true } } },
+      include: {
+        customer: { select: { cus_name: true } },
+        purchase_details: {
+          include: {
+            raw_material: { select: { raw_material_id: true, name: true, unit: true } },
+            product: { select: { pro_id: true, pro_title: true, pro_unit: true } },
+          },
+        },
+      },
       orderBy: { created_at: 'desc' },
     }),
     prisma.expense.findMany({
@@ -204,7 +214,25 @@ export async function loadDayEndSnapshot(prisma, { dateStr, dayEndRecord, branch
     prisma.sale.count({ where: { created_at: range, bill_type: 'ORDER' } }),
     prisma.holdBill.count({ where: { created_at: range, status: 'DRAFT' } }),
     prisma.journal.count({ where: { journal_date: new Date(`${dateStr}T00:00:00.000Z`), status: 'DRAFT' } }),
-    prisma.product.findMany({ select: { pro_stock_qnty: true, pro_cost_price: true, pro_crate: true, pro_baser_price: true } }),
+    prisma.product.findMany({ select: { pro_id: true, pro_title: true, pro_unit: true, pro_stock_qnty: true, pro_low_stock: true, pro_cost_price: true, pro_crate: true, pro_baser_price: true } }),
+    prisma.rawMaterial.findMany({
+      where: { branch_id: branchId, status: 'ACTIVE' },
+      select: { raw_material_id: true, name: true, unit: true, stock_quantity: true, low_stock_quantity: true, cost_price: true },
+    }),
+    prisma.productionBatch.findMany({
+      where: { branch_id: branchId, production_date: range },
+      include: {
+        product: { select: { pro_id: true, pro_title: true, pro_unit: true, pro_stock_qnty: true, pro_cost_price: true } },
+        created_by_user: { select: { user_id: true, full_name: true } },
+        consumptions: {
+          include: {
+            raw_material: { select: { raw_material_id: true, name: true, unit: true, stock_quantity: true, low_stock_quantity: true, cost_price: true } },
+          },
+          orderBy: { consumption_id: 'asc' },
+        },
+      },
+      orderBy: [{ production_date: 'desc' }, { production_id: 'desc' }],
+    }),
     getCashCategoryIds(prisma),
     getBankCategoryIds(prisma),
     fetchHrEmployeeExpenseLines(prisma, {
@@ -430,21 +458,183 @@ export async function loadDayEndSnapshot(prisma, { dateStr, dayEndRecord, branch
     (sum, p) => sum + n(p.pro_stock_qnty) * getCostPrice(p),
     0
   );
+  const rawMaterialStockValue = (rawMaterials || []).reduce(
+    (sum, rm) => sum + n(rm.stock_quantity) * n(rm.cost_price),
+    0
+  );
+  const lowStockRawMaterialsCount = (rawMaterials || []).filter(
+    (rm) => n(rm.stock_quantity) <= n(rm.low_stock_quantity)
+  ).length;
+  const lowStockProductsCount = (products || []).filter(
+    (p) => n(p.pro_low_stock) > 0 && n(p.pro_stock_qnty) <= n(p.pro_low_stock)
+  ).length;
+
+  // Aggregate today's manufactured products (filled bottles) & raw material consumption
+  const manufacturedProductMap = new Map();
+  const rawMaterialUsageMap = new Map();
+  let totalUnitsProduced = 0;
+  let totalProductionCost = 0;
+
+  const formattedBatches = (productionBatches || []).map((batch) => {
+    const qty = n(batch.quantity_produced);
+    const batchCost = n(batch.total_raw_material_cost);
+    const unitCost = qty > 0 ? money(batchCost / qty) : n(batch.unit_production_cost);
+    const proTitle = batch.product?.pro_title || `Product #${batch.pro_id}`;
+    const proUnit = batch.product?.pro_unit || 'liter';
+
+    totalUnitsProduced += qty;
+    totalProductionCost += batchCost;
+
+    if (!manufacturedProductMap.has(batch.pro_id)) {
+      manufacturedProductMap.set(batch.pro_id, {
+        pro_id: batch.pro_id,
+        pro_title: proTitle,
+        pro_unit: proUnit,
+        batchesCount: 0,
+        totalQty: 0,
+        totalCost: 0,
+        currentStock: n(batch.product?.pro_stock_qnty),
+        materialsMap: new Map(),
+      });
+    }
+    const prodEntry = manufacturedProductMap.get(batch.pro_id);
+    prodEntry.batchesCount += 1;
+    prodEntry.totalQty += qty;
+    prodEntry.totalCost += batchCost;
+
+    const batchConsumptions = (batch.consumptions || []).map((c) => {
+      const rmId = c.raw_material_id;
+      const rmName = c.raw_material?.name || `Raw Material #${rmId}`;
+      const rmUnit = c.unit || c.raw_material?.unit || 'pcs';
+      const qtyUsed = n(c.total_quantity_consumed);
+      const rmUnitCost = n(c.unit_cost || c.raw_material?.cost_price);
+      const rmTotalCost = n(c.total_cost) || money(qtyUsed * rmUnitCost);
+      const rmCurrentStock = n(c.raw_material?.stock_quantity);
+      const rmLowStock = n(c.raw_material?.low_stock_quantity);
+
+      // Per-product raw material rollup
+      if (!prodEntry.materialsMap.has(rmId)) {
+        prodEntry.materialsMap.set(rmId, {
+          raw_material_id: rmId,
+          name: rmName,
+          unit: rmUnit,
+          qtyUsed: 0,
+          totalCost: 0,
+        });
+      }
+      const pm = prodEntry.materialsMap.get(rmId);
+      pm.qtyUsed += qtyUsed;
+      pm.totalCost += rmTotalCost;
+
+      // Global daily raw material rollup
+      if (!rawMaterialUsageMap.has(rmId)) {
+        rawMaterialUsageMap.set(rmId, {
+          raw_material_id: rmId,
+          name: rmName,
+          unit: rmUnit,
+          totalQtyUsed: 0,
+          unitCost: rmUnitCost,
+          totalCost: 0,
+          currentStock: rmCurrentStock,
+          lowStockThreshold: rmLowStock,
+          usedInProductsSet: new Set(),
+        });
+      }
+      const rmEntry = rawMaterialUsageMap.get(rmId);
+      rmEntry.totalQtyUsed += qtyUsed;
+      rmEntry.totalCost += rmTotalCost;
+      rmEntry.usedInProductsSet.add(proTitle);
+
+      return {
+        consumption_id: c.consumption_id,
+        raw_material_id: rmId,
+        name: rmName,
+        unit: rmUnit,
+        quantity_per_unit: n(c.quantity_per_unit),
+        qty_used: Math.round(qtyUsed * 10000) / 10000,
+        unit_cost: money(rmUnitCost),
+        total_cost: money(rmTotalCost),
+        stock_before: n(c.stock_before),
+        stock_after: n(c.stock_after),
+        current_stock: rmCurrentStock,
+      };
+    });
+
+    return {
+      production_id: batch.production_id,
+      batch_no: batch.batch_no,
+      production_date: batch.production_date,
+      pro_id: batch.pro_id,
+      pro_title: proTitle,
+      pro_unit: proUnit,
+      quantity_produced: qty,
+      total_raw_material_cost: money(batchCost),
+      unit_production_cost: unitCost,
+      had_low_stock_warning: Boolean(batch.had_low_stock_warning),
+      notes: batch.notes || '',
+      created_by: batch.created_by_user?.full_name || 'System',
+      consumptions: batchConsumptions,
+    };
+  });
+
+  const productsManufactured = Array.from(manufacturedProductMap.values())
+    .map((p) => ({
+      pro_id: p.pro_id,
+      pro_title: p.pro_title,
+      pro_unit: p.pro_unit,
+      batchesCount: p.batchesCount,
+      totalQty: Math.round(p.totalQty * 100) / 100,
+      totalCost: money(p.totalCost),
+      avgUnitCost: p.totalQty > 0 ? money(p.totalCost / p.totalQty) : 0,
+      currentStock: Math.round(p.currentStock * 100) / 100,
+      materialsUsed: Array.from(p.materialsMap.values()).map((m) => ({
+        ...m,
+        qtyUsed: Math.round(m.qtyUsed * 10000) / 10000,
+        totalCost: money(m.totalCost),
+      })),
+    }))
+    .sort((a, b) => b.totalQty - a.totalQty);
+
+  const rawMaterialsUsed = Array.from(rawMaterialUsageMap.values())
+    .map((rm) => ({
+      raw_material_id: rm.raw_material_id,
+      name: rm.name,
+      unit: rm.unit,
+      totalQtyUsed: Math.round(rm.totalQtyUsed * 10000) / 10000,
+      unitCost: money(rm.unitCost),
+      totalCost: money(rm.totalCost),
+      currentStock: Math.round(rm.currentStock * 10000) / 10000,
+      lowStockThreshold: rm.lowStockThreshold,
+      isLowStock: rm.currentStock <= rm.lowStockThreshold,
+      usedInProducts: Array.from(rm.usedInProductsSet),
+    }))
+    .sort((a, b) => b.totalCost - a.totalCost || b.totalQtyUsed - a.totalQtyUsed);
+
+  const productionSummary = {
+    totalBatches: formattedBatches.length,
+    totalProductsManufactured: productsManufactured.length,
+    totalUnitsProduced: Math.round(totalUnitsProduced * 100) / 100,
+    totalProductionCost: money(totalProductionCost),
+    totalRawMaterialKindsUsed: rawMaterialsUsed.length,
+    productsManufactured,
+    rawMaterialsUsed,
+    batches: formattedBatches,
+  };
 
   const isClosed = dayEndRecord?.status === 'CLOSED';
   const cashCounted = actualClosingCash != null;
   const checklistStatus = [
     { id: 1, title: `Sales invoices posted (${sales.length})`, status: 'Completed' },
     { id: 2, title: `Sale returns posted (${saleReturns.length})`, status: 'Completed' },
-    { id: 3, title: `Purchase bills posted (${purchases.length})`, status: 'Completed' },
+    { id: 3, title: `Raw material purchase bills posted (${purchases.length})`, status: 'Completed' },
     { id: 4, title: `Purchase returns posted (${purchaseReturns.length})`, status: 'Completed' },
-    { id: 5, title: `Cash/bank in posted (${cashLedgerEntries.filter((e) => n(e.debit_amount) > 0).length + bankLedgerEntries.filter((e) => n(e.debit_amount) > 0).length})`, status: 'Completed' },
-    { id: 6, title: `Cash/bank out posted (${cashLedgerEntries.filter((e) => n(e.credit_amount) > 0).length + bankLedgerEntries.filter((e) => n(e.credit_amount) > 0).length})`, status: 'Completed' },
-    { id: 7, title: 'Physical cash count entered', status: cashCounted ? 'Completed' : 'Pending' },
-    { id: 8, title: 'Bank closing balance recorded', status: isClosed || savedClosingBank != null ? 'Completed' : 'Pending' },
-    { id: 9, title: openOrdersCount > 0 ? `Open orders still pending (${openOrdersCount})` : 'No open orders pending', status: openOrdersCount > 0 ? 'Pending' : 'Completed' },
-    { id: 10, title: holdBillsCount > 0 ? `Hold bills still pending (${holdBillsCount})` : 'No hold bills pending', status: holdBillsCount > 0 ? 'Pending' : 'Completed' },
-    { id: 11, title: draftJournalsCount > 0 ? `Draft journals still pending (${draftJournalsCount})` : 'No draft journals pending', status: draftJournalsCount > 0 ? 'Pending' : 'Completed' },
+    { id: 5, title: `Production / bottle filling batches recorded (${formattedBatches.length} batches · ${Math.round(totalUnitsProduced * 100) / 100} units)`, status: 'Completed' },
+    { id: 6, title: `Cash/bank in posted (${cashLedgerEntries.filter((e) => n(e.debit_amount) > 0).length + bankLedgerEntries.filter((e) => n(e.debit_amount) > 0).length})`, status: 'Completed' },
+    { id: 7, title: `Cash/bank out posted (${cashLedgerEntries.filter((e) => n(e.credit_amount) > 0).length + bankLedgerEntries.filter((e) => n(e.credit_amount) > 0).length})`, status: 'Completed' },
+    { id: 8, title: 'Physical cash count entered', status: cashCounted ? 'Completed' : 'Pending' },
+    { id: 9, title: 'Bank closing balance recorded', status: isClosed || savedClosingBank != null ? 'Completed' : 'Pending' },
+    { id: 10, title: openOrdersCount > 0 ? `Open orders still pending (${openOrdersCount})` : 'No open orders pending', status: openOrdersCount > 0 ? 'Pending' : 'Completed' },
+    { id: 11, title: holdBillsCount > 0 ? `Hold bills still pending (${holdBillsCount})` : 'No hold bills pending', status: holdBillsCount > 0 ? 'Pending' : 'Completed' },
     { id: 12, title: 'Previous business day is closed (or had no bills)', status: isClosed ? 'Completed' : 'Pending' },
   ];
 
@@ -546,6 +736,10 @@ export async function loadDayEndSnapshot(prisma, { dateStr, dayEndRecord, branch
     openOrdersCount,
     holdBillsCount,
     draftJournalsCount,
+    totalUnitsProduced: productionSummary.totalUnitsProduced,
+    totalProductionBatches: productionSummary.totalBatches,
+    totalProductionCost: productionSummary.totalProductionCost,
+    totalRawMaterialKindsUsed: productionSummary.totalRawMaterialKindsUsed,
   };
 
   return {
@@ -561,6 +755,8 @@ export async function loadDayEndSnapshot(prisma, { dateStr, dayEndRecord, branch
     bankLedgerEntries,
     saleReturns,
     purchaseReturns,
+    productionBatches: formattedBatches,
+    productionSummary,
     summary,
     topSellingItems,
     last7DaysTrend: trend,
@@ -569,7 +765,11 @@ export async function loadDayEndSnapshot(prisma, { dateStr, dayEndRecord, branch
       inwardValue: totalPurchases - totalPurchaseReturns,
       outwardValue: netCOGS,
       closingStockValue: currentStockValue,
-      method: 'Current quantity × current product cost',
+      rawMaterialStockValue: money(rawMaterialStockValue),
+      totalInventoryValue: money(currentStockValue + rawMaterialStockValue),
+      lowStockProductsCount,
+      lowStockRawMaterialsCount,
+      method: 'Finished bottles (qty × cost) + Raw materials (qty × cost)',
     },
     checklistStatus,
     todayPk: getPkDateString(),
@@ -683,6 +883,16 @@ export function buildDayEndDetails(dayEndId, snapshot) {
         description: l.details || `Bank out — ${l.customer?.cus_name || 'Bank'}`,
       });
     }
+  });
+  (snapshot.productionBatches || []).forEach((b) => {
+    details.push({
+      day_end_id: dayEndId,
+      transaction_type: 'PRODUCTION',
+      transaction_id: b.production_id,
+      amount: n(b.total_raw_material_cost),
+      payment_type: 'CASH',
+      description: `Production ${b.batch_no} — ${b.pro_title} (${b.quantity_produced} ${b.pro_unit})`,
+    });
   });
   return details;
 }
