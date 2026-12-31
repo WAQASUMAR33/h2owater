@@ -1761,6 +1761,31 @@ function FinancePageContent() {
   }, [searchParams, ledgerTabsHydrated]);
 
   useEffect(() => {
+    if (!ledgerTabsHydrated || initialLoading) return;
+    const action = (searchParams.get('action') || '').toLowerCase();
+    if (action !== 'debit' && action !== 'credit') return;
+
+    const currentAcc = customers.find((c) => String(c.cus_id) === String(selectedCustomer));
+    if (selectedCustomer && currentAcc) {
+      if (action === 'debit') {
+        setShowPayPaymentForm(true);
+      } else {
+        setShowReceivePaymentForm(true);
+      }
+    } else {
+      setShowAccountDropdown(true);
+      setSnackbar({
+        open: true,
+        message: action === 'debit'
+          ? 'Please select an account to post a Debit (Payment)'
+          : 'Please select an account to post a Credit (Receipt)',
+        severity: 'info',
+      });
+    }
+    router.replace('/dashboard/finance', { scroll: false });
+  }, [searchParams, ledgerTabsHydrated, initialLoading, customers, selectedCustomer, router]);
+
+  useEffect(() => {
     if (!ledgerTabsHydrated) return;
     const init = async () => {
       await fetchStaticData();
