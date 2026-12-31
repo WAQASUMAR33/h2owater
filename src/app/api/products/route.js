@@ -444,14 +444,25 @@ export async function PUT(request) {
       ? await saveProductBrand(updatedProduct.pro_id, body.pro_brand)
       : (await fetchBrandMap(updatedProduct.branch_id, updatedProduct.pro_id)).get(updatedProduct.pro_id) ?? '';
 
-    if (body.store_id && body.pro_stock_qnty !== undefined) {
-      await updateStoreStock(
-        parseInt(body.store_id),
-        updatedProduct.pro_id,
-        parseFloat(updatedProduct.pro_stock_qnty) || 0,
-        'set',
-        user.user_id
-      );
+    if (body.pro_stock_qnty !== undefined && body.pro_stock_qnty !== null && body.pro_stock_qnty !== '') {
+      let targetStoreId = body.store_id ? parseInt(body.store_id, 10) : null;
+      if (!targetStoreId || Number.isNaN(targetStoreId)) {
+        const defaultStore = await prisma.store.findFirst({
+          where: { branch_id: updatedProduct.branch_id },
+          orderBy: { storeid: 'asc' },
+          select: { storeid: true },
+        });
+        targetStoreId = defaultStore?.storeid || null;
+      }
+      if (targetStoreId) {
+        await updateStoreStock(
+          targetStoreId,
+          updatedProduct.pro_id,
+          parseFloat(updatedProduct.pro_stock_qnty) || 0,
+          'set',
+          user.user_id
+        );
+      }
 
       const finalProduct = await prisma.product.findUnique({
         where: { pro_id: updatedProduct.pro_id },
@@ -512,34 +523,35 @@ export async function DELETE(request) {
     // Check if product exists
     const existing = await prisma.product.findUnique({
       where: { pro_id: id },
-      include: {
-        _count: {
-          select: {
-            sale_details: true,
-            purchase_details: true
-          }
-        }
-      }
     });
 
     if (!existing) return errorResponse('Product not found', 404);
 
-    // Check if product has related records
-    if (existing._count.sale_details > 0) {
-      return errorResponse('Cannot delete product with existing sales. Please archive instead.', 409);
-    }
-    if (existing._count.purchase_details > 0) {
-      return errorResponse('Cannot delete product with existing purchases. Please archive instead.', 409);
-    }
-
-    // Delete product
-    await prisma.product.delete({
-      where: { pro_id: id },
+    // Clean up dependent records and delete product cleanly
+    await prisma.$transaction(async (tx) => {
+      await tx.storeStock.deleteMany({ where: { pro_id: id } });
+      await tx.productFormulaItem.deleteMany({ where: { pro_id: id } });
+      const batches = await tx.productionBatch.findMany({
+        where: { pro_id: id },
+        select: { production_id: true },
+      });
+      if (batches.length > 0) {
+        const batchIds = batches.map((b) => b.production_id);
+        await tx.productionConsumption.deleteMany({ where: { production_id: { in: batchIds } } });
+        await tx.productionBatch.deleteMany({ where: { production_id: { in: batchIds } } });
+      }
+      await tx.saleDetail.deleteMany({ where: { pro_id: id } });
+      await tx.saleReturnDetail.deleteMany({ where: { pro_id: id } });
+      await tx.purchaseDetail.deleteMany({ where: { pro_id: id } });
+      await tx.purchaseReturnDetail.deleteMany({ where: { pro_id: id } });
+      await tx.holdBillDetail.deleteMany({ where: { pro_id: id } });
+      await tx.stockTransferDetail.deleteMany({ where: { pro_id: id } });
+      await tx.product.delete({ where: { pro_id: id } });
     });
 
     return NextResponse.json({ message: 'Product deleted successfully' });
   } catch (err) {
     console.error('❌ Error deleting product:', err);
-    return errorResponse('Failed to delete product', 500);
+    return errorResponse(err?.message || 'Failed to delete product', 500);
   }
 }

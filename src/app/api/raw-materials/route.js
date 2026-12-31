@@ -263,33 +263,25 @@ export async function DELETE(request) {
 
     const existing = await prisma.rawMaterial.findFirst({
       where: { raw_material_id: id, branch_id: branchId },
-      include: {
-        _count: {
-          select: {
-            formula_items: true,
-            purchase_details: true,
-            production_consumptions: true,
-          },
-        },
-      },
     });
 
     if (!existing) return errorResponse('Raw material not found', 404);
 
-    if (existing._count.formula_items > 0) {
-      return errorResponse(
-        `Cannot delete "${existing.name}" because it is used in ${existing._count.formula_items} product formula(s). Remove it from formulas first or mark it Inactive.`,
-        400
-      );
-    }
-    if (existing._count.purchase_details > 0 || existing._count.production_consumptions > 0) {
-      return errorResponse(
-        `Cannot delete "${existing.name}" because it has purchase or production history. Mark it Inactive instead.`,
-        400
-      );
-    }
+    await prisma.$transaction(async (tx) => {
+      await tx.rawMaterialStockMovement.deleteMany({ where: { raw_material_id: id } });
+      await tx.productFormulaItem.deleteMany({ where: { raw_material_id: id } });
+      await tx.productionConsumption.deleteMany({ where: { raw_material_id: id } });
+      await tx.purchaseDetail.updateMany({
+        where: { raw_material_id: id },
+        data: { raw_material_id: null },
+      });
+      await tx.purchaseReturnDetail.updateMany({
+        where: { raw_material_id: id },
+        data: { raw_material_id: null },
+      });
+      await tx.rawMaterial.delete({ where: { raw_material_id: id } });
+    });
 
-    await prisma.rawMaterial.delete({ where: { raw_material_id: id } });
     return NextResponse.json({ message: 'Raw material deleted successfully' });
   } catch (err) {
     console.error('DELETE /api/raw-materials error:', err);

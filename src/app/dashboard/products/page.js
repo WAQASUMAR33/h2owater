@@ -267,7 +267,7 @@ export default function ProductsPage() {
       pro_sale_price: product.pro_sale_price || '',
       pro_baser_price: product.pro_baser_price || '',
       pro_crate: product.pro_crate || '',
-      pro_stock_qnty: product.pro_stock_qnty || '',
+      pro_stock_qnty: product.pro_stock_qnty ?? '0',
       low_stock_quantity: product.low_stock_quantity || '',
       pro_unit: 'liter',
       pro_packing: product.pro_packing || '',
@@ -1643,7 +1643,7 @@ export default function ProductsPage() {
                     <TextField
                       fullWidth
                       size="small"
-                      label="Opening Stock Qty"
+                      label={editingProduct ? 'Stock Quantity' : 'Opening Stock Qty'}
                       name="pro_stock_qnty"
                       type="number"
                       value={formData.pro_stock_qnty}
