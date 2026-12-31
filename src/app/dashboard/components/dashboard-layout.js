@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, Suspense, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import StaffPathGuard from './staff-path-guard';
 import { resolveClientBranchId, getActiveBranchMeta, sanitizeUserForRequest, persistSessionUser } from '@/lib/branch-client';
 import {
@@ -11,6 +11,13 @@ import {
   useTheme,
   useMediaQuery
 } from '@mui/material';
+import {
+  Dashboard as DashboardIcon,
+  AddShoppingCart as SaleIcon,
+  Factory as FactoryIcon,
+  CalendarToday as CalendarIcon,
+  Menu as MenuIcon,
+} from '@mui/icons-material';
 import Header from './header';
 import Sidebar from './sidebar';
 import ClientOnly from './client-only';
@@ -34,6 +41,7 @@ export default function DashboardLayout({ children }) {
   const didInitRef = useRef(false);
 
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (didInitRef.current) return;
@@ -199,6 +207,9 @@ export default function DashboardLayout({ children }) {
         right: max(12px, env(safe-area-inset-right, 0px));
         left: auto;
       }
+      @media (max-width: 1199px) {
+        .munshi-ji-dock { bottom: 72px !important; }
+      }
       @media (min-width: 640px) {
         .munshi-ji-dock { right: 20px; }
       }
@@ -225,8 +236,10 @@ export default function DashboardLayout({ children }) {
         className="dashboard-layout-root"
         sx={{
           display: 'flex',
-          height: '100vh',
-          maxHeight: '100vh',
+          height: '100dvh',
+          maxHeight: '100dvh',
+          width: '100%',
+          maxWidth: '100vw',
           overflow: 'hidden',
           bgcolor: 'background.default',
         }}
@@ -296,11 +309,101 @@ export default function DashboardLayout({ children }) {
               overflowX: 'hidden',
               WebkitOverflowScrolling: 'touch',
               bgcolor: '#F3F5F8',
-              p: { xs: 1.5, md: 2 },
+              p: { xs: 1, sm: 1.5, md: 2 },
+              pb: { xs: '74px', lg: 2 },
               '@media print': { padding: 0, overflow: 'visible', height: 'auto' },
             }}
           >
             {children}
+          </Box>
+
+          {/* Mobile Bottom Navigation Bar */}
+          <Box
+            className="no-print"
+            component="nav"
+            aria-label="Mobile quick navigation"
+            sx={{
+              display: { xs: 'flex', lg: 'none' },
+              position: 'fixed',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              zIndex: 40,
+              bgcolor: '#061830',
+              borderTop: '1px solid rgba(56, 189, 248, 0.24)',
+              boxShadow: '0 -4px 20px rgba(4, 18, 38, 0.22)',
+              px: 0.75,
+              pt: 0.6,
+              pb: 'max(6px, env(safe-area-inset-bottom, 6px))',
+              alignItems: 'center',
+              justifyContent: 'space-around',
+              gap: 0.5,
+              '@media print': { display: 'none !important' },
+            }}
+          >
+            {[
+              { label: 'Home', path: '/dashboard', icon: DashboardIcon, match: (p) => p === '/dashboard' || p === '/dashboard/' },
+              { label: 'Sales', path: '/dashboard/sales', icon: SaleIcon, match: (p) => p?.startsWith('/dashboard/sales') },
+              { label: 'Production', path: '/dashboard/production', icon: FactoryIcon, match: (p) => p?.startsWith('/dashboard/production') },
+              { label: 'Day End', path: '/dashboard/day-end', icon: CalendarIcon, match: (p) => p?.startsWith('/dashboard/day-end') },
+            ].map((item) => {
+              const active = item.match(pathname);
+              const Icon = item.icon;
+              return (
+                <Box
+                  key={item.path}
+                  component="button"
+                  type="button"
+                  onClick={() => router.push(item.path)}
+                  sx={{
+                    flex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 0.25,
+                    py: 0.55,
+                    px: 0.5,
+                    border: active ? '1px solid rgba(56, 189, 248, 0.4)' : '1px solid transparent',
+                    borderRadius: '10px',
+                    background: active ? 'linear-gradient(135deg, rgba(14,165,233,0.28) 0%, rgba(56,189,248,0.12) 100%)' : 'transparent',
+                    color: active ? '#38BDF8' : '#94A3B8',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  <Icon sx={{ fontSize: 19 }} />
+                  <Typography sx={{ fontSize: '0.64rem', fontWeight: active ? 700 : 500, color: active ? '#FFFFFF' : '#94A3B8', lineHeight: 1.1 }}>
+                    {item.label}
+                  </Typography>
+                </Box>
+              );
+            })}
+            <Box
+              component="button"
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              sx={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 0.25,
+                py: 0.55,
+                px: 0.5,
+                border: '1px solid transparent',
+                borderRadius: '10px',
+                background: 'transparent',
+                color: '#94A3B8',
+                cursor: 'pointer',
+              }}
+            >
+              <MenuIcon sx={{ fontSize: 19 }} />
+              <Typography sx={{ fontSize: '0.64rem', fontWeight: 500, color: '#94A3B8', lineHeight: 1.1 }}>
+                Menu
+              </Typography>
+            </Box>
           </Box>
         </Box>
         <PaymentPromiseReminderFab user={user} />

@@ -400,7 +400,7 @@ export default function DayEndPage() {
 
   return (
     <DashboardLayout>
-      <div className="min-h-screen bg-slate-100/70 p-4 md:p-6 space-y-6 text-slate-800 font-sans">
+      <div className="min-h-screen bg-slate-100/70 p-2.5 sm:p-4 md:p-6 space-y-4 sm:space-y-6 text-slate-800 font-sans">
 
         {/* ---------------------------------------------------- */}
         {/* TOP HEADER & CONTROLS */}
@@ -643,8 +643,9 @@ export default function DayEndPage() {
                 <h2 className="text-base font-bold text-slate-900">Profit Summary</h2>
               </div>
 
-              <div className="space-y-6">
-                <div className={`grid ${summary?.reportTotalDiscount ? 'grid-cols-7' : 'grid-cols-5'} items-center text-center gap-2 bg-slate-50/80 p-3.5  border border-slate-200/50`}>
+              <div className="space-y-4 sm:space-y-6">
+                <div className="overflow-x-auto">
+                <div className={`grid min-w-[440px] ${summary?.reportTotalDiscount ? 'grid-cols-7' : 'grid-cols-5'} items-center text-center gap-2 bg-slate-50/80 p-3.5 border border-slate-200/50`}>
                   <div>
                     <p className="text-xs font-semibold text-slate-500">Sales Revenue</p>
                     <p className="text-sm font-black text-slate-900 mt-1">Rs. {formatCurrency(summary?.reportTotalSales ?? summary?.totalSales)}</p>
@@ -669,8 +670,10 @@ export default function DayEndPage() {
                     <p className={`text-base font-black mt-1 ${n(summary?.grossProfit) >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>Rs. {formatCurrency(summary?.grossProfit)}</p>
                   </div>
                 </div>
+                </div>
 
-                <div className={`grid ${summary?.employeeExpenses > 0 ? 'grid-cols-7' : 'grid-cols-5'} items-center text-center gap-2 bg-slate-50/80 p-3.5  border border-slate-200/50`}>
+                <div className="overflow-x-auto">
+                <div className={`grid min-w-[440px] ${summary?.employeeExpenses > 0 ? 'grid-cols-7' : 'grid-cols-5'} items-center text-center gap-2 bg-slate-50/80 p-3.5 border border-slate-200/50`}>
                   <div>
                     <p className="text-xs font-semibold text-emerald-600">Gross Profit</p>
                     <p className={`text-sm font-black mt-1 ${n(summary?.grossProfit) >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>Rs. {formatCurrency(summary?.grossProfit)}</p>
@@ -695,6 +698,7 @@ export default function DayEndPage() {
                     <p className={`text-base font-black mt-1 ${n(summary?.netProfit) >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>Rs. {formatCurrency(summary?.netProfit)}</p>
                     <p className="text-[10px] font-bold text-slate-500 mt-0.5">Profit Margin: {summary?.profitMargin || 0}%</p>
                   </div>
+                </div>
                 </div>
               </div>
             </div>

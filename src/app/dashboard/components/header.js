@@ -36,6 +36,7 @@ import {
   KeyboardArrowDown as ArrowDownIcon,
   CalendarTodayOutlined as CalendarIcon,
   Close as CloseIcon,
+  FactoryOutlined as FactoryIcon,
 } from '@mui/icons-material';
 import { getStaffRoleName, canStaffAccessPath, getRoleDisplayName } from '@/lib/staff-access';
 import { COMPANY } from '@/lib/brand-theme';
@@ -123,6 +124,7 @@ export default function Header({
     (viewParam === 'create' || viewParam === 'new') &&
     typeParam !== 'return';
   const isOrdersActive = pathname === '/dashboard/orders' && viewParam === 'create';
+  const isProductionActive = pathname === '/dashboard/production';
   const isLedgerActive = pathname === '/dashboard/finance';
   const isAllAccountsActive = pathname === '/dashboard/customers';
 
@@ -145,9 +147,10 @@ export default function Header({
   const canNewSale = user && canStaffAccessPath(user, '/dashboard/sales');
   const canNewPurchase = user && canStaffAccessPath(user, '/dashboard/purchases');
   const canOrders = user && canStaffAccessPath(user, '/dashboard/orders');
+  const canProduction = user && canStaffAccessPath(user, '/dashboard/production');
   const canLedger = user && canStaffAccessPath(user, '/dashboard/finance');
   const canAccounts = user && canStaffAccessPath(user, '/dashboard/customers');
-  const hasHeaderActions = canNewSale || canNewPurchase || canOrders || canLedger || canAccounts;
+  const hasHeaderActions = canNewSale || canNewPurchase || canOrders || canProduction || canLedger || canAccounts;
 
   const accessibleJumpRoutes = useMemo(() => {
     if (!user) return [];
@@ -212,11 +215,13 @@ export default function Header({
           )}
           <Typography
             sx={{
-              fontSize: '0.8rem',
+              fontSize: { xs: '0.78rem', sm: '0.82rem' },
               fontWeight: 700,
               letterSpacing: '0.02em',
               color: '#FFFFFF',
               whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
             }}
           >
             {branding?.title || COMPANY.name}
@@ -428,19 +433,27 @@ export default function Header({
         <Toolbar
           variant="dense"
           sx={{
-            minHeight: { xs: 40, md: 44 },
+            minHeight: { xs: 42, md: 46 },
             px: { xs: 1, md: 2.5 },
-            py: 0.5,
+            py: 0.6,
             bgcolor: '#FFFFFF',
             display: 'flex',
             flexWrap: { xs: 'nowrap', md: 'wrap' },
             overflowX: { xs: 'auto', md: 'visible' },
+            WebkitOverflowScrolling: 'touch',
             alignItems: 'center',
             justifyContent: { xs: 'flex-start', md: 'space-between' },
             gap: 0.75,
             '&::-webkit-scrollbar': { display: 'none' },
             scrollbarWidth: 'none',
-            '& .MuiButton-root': { whiteSpace: 'nowrap', flexShrink: 0 },
+            '& .MuiButton-root': {
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+              borderRadius: '8px',
+              fontSize: { xs: '0.74rem', sm: '0.8rem' },
+              px: { xs: 1.15, sm: 1.5 },
+              py: { xs: 0.45, sm: 0.55 },
+            },
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: { xs: 'nowrap', md: 'wrap' }, gap: 0.75, flexShrink: 0 }}>
@@ -477,6 +490,25 @@ export default function Header({
                 }}
               >
                 New Purchase
+              </Button>
+            )}
+            {canProduction && (
+              <Button
+                variant={isProductionActive ? 'contained' : 'outlined'}
+                size="small"
+                startIcon={<FactoryIcon sx={{ fontSize: 16 }} />}
+                onClick={() => router.push('/dashboard/production')}
+                sx={{
+                  color: isProductionActive ? '#FFFFFF' : '#0369A1',
+                  bgcolor: isProductionActive ? '#0284C7' : '#FFFFFF',
+                  borderColor: '#0284C7',
+                  '&:hover': {
+                    bgcolor: isProductionActive ? '#0369A1' : '#E0F2FE',
+                    borderColor: '#0369A1',
+                  },
+                }}
+              >
+                Production
               </Button>
             )}
             {canOrders && (

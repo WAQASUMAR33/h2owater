@@ -75,6 +75,8 @@ html {
   color: #0F172A;
   font-family: var(--font-erp);
   -webkit-font-smoothing: antialiased;
+  max-width: 100vw;
+  overflow-x: hidden;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -301,7 +303,43 @@ td {
 
 .dashboard-layout-root {
   height: 100vh;
+  height: 100dvh;
   max-height: 100dvh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* Global mobile responsiveness for tables, dialogs, and touch targets */
+.MuiTableContainer-root {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 600px) {
+  .MuiDialog-paper {
+    margin: 10px !important;
+    width: calc(100% - 20px) !important;
+    max-width: calc(100% - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+  }
+
+  .MuiDialogContent-root {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .MuiDialogActions-root {
+    padding: 10px 12px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .login-page {
+    overflow-y: auto;
+    height: auto;
+    min-height: 100dvh;
+  }
 }
 
 @media print {

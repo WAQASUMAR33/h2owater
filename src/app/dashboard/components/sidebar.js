@@ -1293,14 +1293,16 @@ export default function Sidebar({
       variant={isMobile ? 'temporary' : 'permanent'}
       open={isMobile ? sidebarOpen : true}
       onClose={() => setSidebarOpen(false)}
+      ModalProps={{ keepMounted: true }}
       sx={{
-        width: drawerWidth,
+        width: isMobile ? 0 : drawerWidth,
         flexShrink: 0,
         transition: drawerTransition,
         '& .MuiDrawer-paper': {
-          width: drawerWidth,
+          width: isMobile ? 'min(84vw, 286px)' : drawerWidth,
           boxSizing: 'border-box',
           borderRight: `1px solid ${SIDEBAR.border}`,
+          borderRadius: isMobile ? '0 18px 18px 0' : 0,
           background: SIDEBAR.background,
           overflowX: 'hidden',
           boxShadow: SIDEBAR.drawerShadow,

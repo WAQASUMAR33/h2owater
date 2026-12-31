@@ -171,18 +171,16 @@ function WidgetMonthRangeFilter({ filters, onChange, loading = false, accent, ch
 
   return (
     <div
-      className={REPORT.filterBody}
+      className={`${REPORT.filterBody} flex-wrap sm:flex-nowrap overflow-x-auto`}
       style={{ 
         background: neon.filterBg, 
         borderColor: neon.divider,
-        flexWrap: 'nowrap',
-        overflow: 'hidden',
         paddingLeft: '0.5rem',
         paddingRight: '0.5rem',
         gap: '0.4rem',
       }}
     >
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 min-w-0">
         <Filter className="w-3 h-3 shrink-0" style={{ color: neon.primary }} />
         
         {children}
