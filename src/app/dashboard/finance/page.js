@@ -1774,13 +1774,6 @@ function FinancePageContent() {
       }
     } else {
       setShowAccountDropdown(true);
-      setSnackbar({
-        open: true,
-        message: action === 'debit'
-          ? 'Please select an account to post a Debit (Payment)'
-          : 'Please select an account to post a Credit (Receipt)',
-        severity: 'info',
-      });
     }
     router.replace('/dashboard/finance', { scroll: false });
   }, [searchParams, ledgerTabsHydrated, initialLoading, customers, selectedCustomer, router]);
