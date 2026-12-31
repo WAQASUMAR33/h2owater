@@ -214,7 +214,7 @@ export async function loadDayEndSnapshot(prisma, { dateStr, dayEndRecord, branch
     prisma.sale.count({ where: { created_at: range, bill_type: 'ORDER' } }),
     prisma.holdBill.count({ where: { created_at: range, status: 'DRAFT' } }),
     prisma.journal.count({ where: { journal_date: new Date(`${dateStr}T00:00:00.000Z`), status: 'DRAFT' } }),
-    prisma.product.findMany({ select: { pro_id: true, pro_title: true, pro_unit: true, pro_stock_qnty: true, pro_low_stock: true, pro_cost_price: true, pro_crate: true, pro_baser_price: true } }),
+    prisma.product.findMany({ select: { pro_id: true, pro_title: true, pro_unit: true, pro_stock_qnty: true, low_stock_quantity: true, pro_cost_price: true, pro_crate: true, pro_baser_price: true } }),
     prisma.rawMaterial.findMany({
       where: { branch_id: branchId, status: 'ACTIVE' },
       select: { raw_material_id: true, name: true, unit: true, stock_quantity: true, low_stock_quantity: true, cost_price: true },
@@ -466,7 +466,7 @@ export async function loadDayEndSnapshot(prisma, { dateStr, dayEndRecord, branch
     (rm) => n(rm.stock_quantity) <= n(rm.low_stock_quantity)
   ).length;
   const lowStockProductsCount = (products || []).filter(
-    (p) => n(p.pro_low_stock) > 0 && n(p.pro_stock_qnty) <= n(p.pro_low_stock)
+    (p) => n(p.low_stock_quantity) > 0 && n(p.pro_stock_qnty) <= n(p.low_stock_quantity)
   ).length;
 
   // Aggregate today's manufactured products (filled bottles) & raw material consumption
