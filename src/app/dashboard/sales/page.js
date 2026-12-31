@@ -8209,72 +8209,36 @@ function SalesPageContent() {
   const renderSalesListView = () => (
     <DashboardLayout>
       {listLoading && <LinearProgress sx={{ position: 'sticky', top: 0, zIndex: 10 }} />}
-      <Container maxWidth={false} sx={{ py: 4 }}>
-        <Stack spacing={4}>
-          {/* Header - Just the Add Button */}
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', py: 2 }}>
+      <Container maxWidth={false} sx={{ py: { xs: 1.5, md: 2 } }}>
+        <Stack spacing={2}>
+          {/* Header - Compact Add Button on Right */}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', py: 0.5 }}>
             <Button
               variant="contained"
-              startIcon={<AddIcon />}
+              startIcon={<AddIcon sx={{ fontSize: 18 }} />}
               onClick={() => {
                 setCurrentView('create');
                 if (!dataLoadedRef.current.form) fetchFormReferenceData(true);
               }}
-              size="large"
+              size="medium"
               sx={{
                 background: '#135A31',
-                boxShadow: '0 8px 24px rgba(46, 125, 50, 0.28)',
-                px: 6,
-                py: 2.5,
-                fontSize: '1.3rem',
-                fontWeight: 'bold',
-                borderRadius: 0,
-                minWidth: '320px',
-                minHeight: '70px',
-                position: 'relative',
-                overflow: 'hidden',
+                boxShadow: '0 4px 12px rgba(27, 122, 67, 0.24)',
+                px: 2.5,
+                py: 0.9,
+                fontSize: '0.9rem',
+                fontWeight: 700,
+                borderRadius: '8px',
+                minHeight: '38px',
                 textTransform: 'none',
-                transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, background 0.35s ease',
-                animation: 'saleBtnGlow 3.2s ease-in-out infinite',
-                '&::before': {
-                  content: '""',
-                  position: 'absolute',
-                  top: 0,
-                  left: '-60%',
-                  width: '40%',
-                  height: '100%',
-                  background: '#F8FAFC',
-                  transform: 'skewX(-20deg)',
-                  animation: 'saleBtnSheen 4s ease-in-out infinite',
-                },
+                transition: 'transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease',
                 '&:hover': {
                   background: '#1B7A43',
-                  transform: 'translateY(-2px)',
-                  boxShadow: '0 12px 28px rgba(46, 125, 50, 0.36)',
-                  animation: 'none',
+                  transform: 'translateY(-1px)',
+                  boxShadow: '0 6px 16px rgba(27, 122, 67, 0.32)',
                 },
                 '&:active': {
                   transform: 'translateY(0)',
-                  boxShadow: '0 6px 16px rgba(46, 125, 50, 0.28)',
-                },
-                '& .MuiButton-startIcon': {
-                  marginRight: '10px',
-                  transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
-                },
-                '&:hover .MuiButton-startIcon': {
-                  transform: 'translateX(2px)',
-                },
-                '@keyframes saleBtnGlow': {
-                  '0%, 100%': {
-                    boxShadow: '0 8px 24px rgba(46, 125, 50, 0.24)',
-                  },
-                  '50%': {
-                    boxShadow: '0 10px 28px rgba(46, 125, 50, 0.34)',
-                  },
-                },
-                '@keyframes saleBtnSheen': {
-                  '0%': { left: '-60%' },
-                  '45%, 100%': { left: '130%' },
                 },
               }}
             >
