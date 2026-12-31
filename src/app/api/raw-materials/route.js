@@ -267,20 +267,25 @@ export async function DELETE(request) {
 
     if (!existing) return errorResponse('Raw material not found', 404);
 
-    await prisma.$transaction(async (tx) => {
-      await tx.rawMaterialStockMovement.deleteMany({ where: { raw_material_id: id } });
-      await tx.productFormulaItem.deleteMany({ where: { raw_material_id: id } });
-      await tx.productionConsumption.deleteMany({ where: { raw_material_id: id } });
-      await tx.purchaseDetail.updateMany({
-        where: { raw_material_id: id },
-        data: { raw_material_id: null },
-      });
-      await tx.purchaseReturnDetail.updateMany({
-        where: { raw_material_id: id },
-        data: { raw_material_id: null },
-      });
-      await tx.rawMaterial.delete({ where: { raw_material_id: id } });
-    });
+    await prisma.$transaction(
+      async (tx) => {
+        await Promise.all([
+          tx.rawMaterialStockMovement.deleteMany({ where: { raw_material_id: id } }),
+          tx.productFormulaItem.deleteMany({ where: { raw_material_id: id } }),
+          tx.productionConsumption.deleteMany({ where: { raw_material_id: id } }),
+          tx.purchaseDetail.updateMany({
+            where: { raw_material_id: id },
+            data: { raw_material_id: null },
+          }),
+          tx.purchaseReturnDetail.updateMany({
+            where: { raw_material_id: id },
+            data: { raw_material_id: null },
+          }),
+        ]);
+        await tx.rawMaterial.delete({ where: { raw_material_id: id } });
+      },
+      { maxWait: 15000, timeout: 30000 }
+    );
 
     return NextResponse.json({ message: 'Raw material deleted successfully' });
   } catch (err) {

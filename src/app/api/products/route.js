@@ -527,27 +527,35 @@ export async function DELETE(request) {
 
     if (!existing) return errorResponse('Product not found', 404);
 
-    // Clean up dependent records and delete product cleanly
-    await prisma.$transaction(async (tx) => {
-      await tx.storeStock.deleteMany({ where: { pro_id: id } });
-      await tx.productFormulaItem.deleteMany({ where: { pro_id: id } });
-      const batches = await tx.productionBatch.findMany({
-        where: { pro_id: id },
-        select: { production_id: true },
-      });
-      if (batches.length > 0) {
+    // Clean up dependent records in parallel and delete product cleanly
+    await prisma.$transaction(
+      async (tx) => {
+        const batches = await tx.productionBatch.findMany({
+          where: { pro_id: id },
+          select: { production_id: true },
+        });
         const batchIds = batches.map((b) => b.production_id);
-        await tx.productionConsumption.deleteMany({ where: { production_id: { in: batchIds } } });
-        await tx.productionBatch.deleteMany({ where: { production_id: { in: batchIds } } });
-      }
-      await tx.saleDetail.deleteMany({ where: { pro_id: id } });
-      await tx.saleReturnDetail.deleteMany({ where: { pro_id: id } });
-      await tx.purchaseDetail.deleteMany({ where: { pro_id: id } });
-      await tx.purchaseReturnDetail.deleteMany({ where: { pro_id: id } });
-      await tx.holdBillDetail.deleteMany({ where: { pro_id: id } });
-      await tx.stockTransferDetail.deleteMany({ where: { pro_id: id } });
-      await tx.product.delete({ where: { pro_id: id } });
-    });
+
+        if (batchIds.length > 0) {
+          await tx.productionConsumption.deleteMany({ where: { production_id: { in: batchIds } } });
+          await tx.productionBatch.deleteMany({ where: { production_id: { in: batchIds } } });
+        }
+
+        await Promise.all([
+          tx.storeStock.deleteMany({ where: { pro_id: id } }),
+          tx.productFormulaItem.deleteMany({ where: { pro_id: id } }),
+          tx.saleDetail.deleteMany({ where: { pro_id: id } }),
+          tx.saleReturnDetail.deleteMany({ where: { pro_id: id } }),
+          tx.purchaseDetail.deleteMany({ where: { pro_id: id } }),
+          tx.purchaseReturnDetail.deleteMany({ where: { pro_id: id } }),
+          tx.holdBillDetail.deleteMany({ where: { pro_id: id } }),
+          tx.stockTransferDetail.deleteMany({ where: { pro_id: id } }),
+        ]);
+
+        await tx.product.delete({ where: { pro_id: id } });
+      },
+      { maxWait: 15000, timeout: 30000 }
+    );
 
     return NextResponse.json({ message: 'Product deleted successfully' });
   } catch (err) {
